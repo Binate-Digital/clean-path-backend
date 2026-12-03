@@ -2,10 +2,16 @@
 
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\PortalAuthController;
+use App\Http\Controllers\CacheClearController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
+
+// One-click cache clear for staging/local
+Route::get('/clear-cache', CacheClearController::class)
+    ->middleware('throttle:10,1')
+    ->name('cache.clear');
 
 Route::controller(PageController::class)->group(function () {
     Route::get('/', 'home')->name('home');
