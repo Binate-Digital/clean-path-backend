@@ -8,15 +8,28 @@
 <main style="padding: 40px 0 80px;">
     <div class="container">
       
-      <!-- Intro Banner -->
-      <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-        <div>
-          <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: #4338ca; text-transform: uppercase; background: #e0e7ff; padding: 2px 8px; border-radius: 4px; margin-bottom: 4px;">Developer Demonstration</span>
-          <h2 style="font-size: 1.35rem; color: #1e1b4b; margin: 0;">Integrated Student & Director Dashboard Prototype</h2>
-          <p style="font-size: 0.875rem; color: #4338ca; margin: 0;">Designed directly to meet the specifications in Executive Director's Clean Pathways Developer Brief.</p>
+      <!-- Auth + Role Banner (Module 3) -->
+      <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 28px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 14px;">
+          <div>
+            <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: #4338ca; text-transform: uppercase; background: #e0e7ff; padding: 2px 8px; border-radius: 4px; margin-bottom: 4px;">Authenticated Portal Session</span>
+            <h2 style="font-size: 1.35rem; color: #1e1b4b; margin: 0;">Clean Pathways Portal</h2>
+            <p style="font-size: 0.875rem; color: #4338ca; margin: 4px 0 0;">
+              Signed in as
+              <strong>{{ $portalUser?->full_name ?: $portalUser?->name }}</strong>
+              ({{ $portalUser?->role }}) — {{ $portalUser?->email }}
+            </p>
+            <p style="font-size: 0.75rem; color: #6366f1; margin: 6px 0 0;">
+              UI role switcher below is for prototype screens only. Saving site settings requires a real <strong>director</strong> session.
+            </p>
+          </div>
+          <form method="POST" action="{{ route('logout') }}" id="portalLogoutForm">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline-blue">Sign out</button>
+          </form>
         </div>
-        <div style="display: flex; gap: 8px;">
-          <span style="font-size: 0.8125rem; font-weight: 600; color: #4338ca; align-self: center;">Switch Role:</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <span style="font-size: 0.8125rem; font-weight: 600; color: #4338ca;">Preview UI as:</span>
           <div class="portal-role-switch">
             <button class="portal-role-btn active" data-portal-role="student">Student View</button>
             <button class="portal-role-btn" data-portal-role="director">Director / Staff View</button>
@@ -27,6 +40,10 @@
           </div>
         </div>
       </div>
+
+      <script>
+        window.CP_PORTAL_USER = @json($portalUser?->toPortalArray());
+      </script>
 
       <!-- Main Dashboard Prototype Container -->
       <div class="portal-container">
@@ -623,7 +640,7 @@
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem;">
                       <span style="color: var(--text-muted);">Spend Limits Monitored</span>
-                      <button type="button" class="btn btn-sm btn-outline-blue" style="padding: 2px 8px; font-size: 0.72rem;" onclick="alert('Chime Partner Portal: Replacement card / PIN settings managed with Case Manager.');">
+                      <button type="button" class="btn btn-sm btn-outline-blue" style="padding: 2px 8px; font-size: 0.72rem;" onclick="window.notify?.info('Chime Partner Portal: Replacement card / PIN settings managed with Case Manager.');">
                         Manage Card
                       </button>
                     </div>
@@ -979,7 +996,7 @@
                           </div>
                           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
                             <span style="font-size: 0.72rem; color: #78350f;">Status: Forwarded to Board for Dec 03 Meeting</span>
-                            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="alert('Viewing quote attachment: Les_Schwab_Van_Estimate_8492.pdf');">View Quote PDF</button>
+                            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="window.notify?.info('Viewing quote attachment: Les_Schwab_Van_Estimate_8492.pdf');">View Quote PDF</button>
                           </div>
                         </div>
 
@@ -1039,7 +1056,7 @@
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;">
-                <button class="btn btn-blue" onclick="alert('Reflection saved and prayer timer logged (3:00 min)!')">Save Reflection & Log Prayer</button>
+                <button class="btn btn-blue" onclick="window.notify?.info('Reflection saved and prayer timer logged (3:00 min)!')">Save Reflection & Log Prayer</button>
                 <span style="font-size: 0.8125rem; color: var(--text-muted);">Encrypted with HIPAA-compliant safeguards</span>
               </div>
 
@@ -1149,7 +1166,7 @@
                       <div style="color: #4338ca;">
                         <strong>Facilitator Recommendation:</strong> Affirm John's progress during Wednesday study. Review Chapter 4 doubt-conquering exercises.
                       </div>
-                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 3px 10px;" onclick="alert('Facilitator note logged for John David.');">
+                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 3px 10px;" onclick="window.notify?.info('Facilitator note logged for John David.');">
                         📝 Add Facilitator Note
                       </button>
                     </div>
@@ -1190,7 +1207,7 @@
                       <div style="color: #4338ca;">
                         <strong>Facilitator Recommendation:</strong> Pair with senior mentor David Reynolds for 15-minute weekly scripture check-in.
                       </div>
-                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 3px 10px;" onclick="alert('Facilitator note logged for Marcus Vance.');">
+                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 3px 10px;" onclick="window.notify?.info('Facilitator note logged for Marcus Vance.');">
                         📝 Add Facilitator Note
                       </button>
                     </div>
@@ -1230,7 +1247,7 @@
                       <div style="color: #4338ca;">
                         <strong>Facilitator Recommendation:</strong> Introduce to Family Support Network coordinator for authorized visitation planning.
                       </div>
-                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 3px 10px;" onclick="alert('Facilitator note logged for Jason Ward.');">
+                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 3px 10px;" onclick="window.notify?.info('Facilitator note logged for Jason Ward.');">
                         📝 Add Facilitator Note
                       </button>
                     </div>
@@ -1312,7 +1329,7 @@
 
                   <div style="border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Phone: (801) 555-0142</span>
-                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="alert('Viewing message log with Mary David.');">
+                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="window.notify?.info('Viewing message log with Mary David.');">
                       💬 Log Message / Call
                     </button>
                   </div>
@@ -1346,7 +1363,7 @@
 
                   <div style="border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Phone: (801) 555-0188</span>
-                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="alert('Viewing message log with Robert David.');">
+                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="window.notify?.info('Viewing message log with Robert David.');">
                       💬 Log Message / Call
                     </button>
                   </div>
@@ -1380,7 +1397,7 @@
 
                   <div style="border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Email: dreynolds@volunteer.org</span>
-                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="alert('Viewing message log with David Reynolds.');">
+                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="window.notify?.info('Viewing message log with David Reynolds.');">
                       💬 Log Message / Call
                     </button>
                   </div>
@@ -1414,7 +1431,7 @@
 
                   <div style="border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Office: (801) 451-4300</span>
-                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="alert('Viewing message log with Officer Miller.');">
+                    <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="window.notify?.info('Viewing message log with Officer Miller.');">
                       💬 Log Message / Call
                     </button>
                   </div>
@@ -1574,7 +1591,7 @@
                         <td style="padding: 12px 16px; color: var(--text-muted);">Sep 18, 2026</td>
                         <td style="padding: 12px 16px;"><span class="status-badge-live badge-compliant">✓ Reviewed by Lopez</span></td>
                         <td style="padding: 12px 16px; text-align: right;">
-                          <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Viewing Partner Clinical Document.')">Preview</button>
+                          <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Viewing Partner Clinical Document.')">Preview</button>
                         </td>
                       </tr>
                     </tbody>
@@ -1966,7 +1983,7 @@
                   <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">10 Lessons • Reading & Writing Guide</div>
                   <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.75rem; font-weight: 600; color: var(--color-primary);">2 Enrolled</span>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Opening Course Curriculum Editor')">Edit Course</button>
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Opening Course Curriculum Editor')">Edit Course</button>
                   </div>
                 </div>
                 <div class="card" style="padding: 16px;">
@@ -1975,7 +1992,7 @@
                   <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">10 Lessons • Old & New Testament Survey</div>
                   <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.75rem; font-weight: 600; color: var(--color-primary);">1 Enrolled</span>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Opening Course Curriculum Editor')">Edit Course</button>
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Opening Course Curriculum Editor')">Edit Course</button>
                   </div>
                 </div>
                 <div class="card" style="padding: 16px;">
@@ -1984,7 +2001,7 @@
                   <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">10 Lessons • Philippians 2:5 Mindset</div>
                   <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.75rem; font-weight: 600; color: var(--color-primary);">0 Enrolled</span>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Opening Course Curriculum Editor')">Edit Course</button>
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Opening Course Curriculum Editor')">Edit Course</button>
                   </div>
                 </div>
               </div>
@@ -2548,10 +2565,10 @@
                     Website-to-App Deep Linking URLs:
                   </div>
                   <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <a href="#" onclick="alert('Simulated Deep Link: cleanpathways://curriculum/study-1\n\nIn live production, clicking this on a mobile device launches the Clean Pathways App directly to Study 1: How can I know I\'m a Christian?'); return false;" class="btn btn-sm btn-outline-blue" style="justify-content: flex-start;">
+                    <a href="#" onclick="window.notify?.info('Simulated Deep Link: cleanpathways://curriculum/study-1\n\nIn live production, clicking this on a mobile device launches the Clean Pathways App directly to Study 1: How can I know I\'m a Christian?'); return false;" class="btn btn-sm btn-outline-blue" style="justify-content: flex-start;">
                       🔗 Open GSNL Curriculum in App (<code>cleanpathways://curriculum</code>)
                     </a>
-                    <a href="#" onclick="alert('Simulated Deep Link: cleanpathways://checkin/gps\n\nDirects resident smartphone app to trigger their radar beacon check-in.'); return false;" class="btn btn-sm btn-outline-blue" style="justify-content: flex-start;">
+                    <a href="#" onclick="window.notify?.info('Simulated Deep Link: cleanpathways://checkin/gps\n\nDirects resident smartphone app to trigger their radar beacon check-in.'); return false;" class="btn btn-sm btn-outline-blue" style="justify-content: flex-start;">
                       🔗 Open Resident Check-in Screen (<code>cleanpathways://checkin</code>)
                     </a>
                   </div>
@@ -2753,21 +2770,21 @@
                         <div style="font-weight: 600; font-size: 0.8125rem;">Q3 2026 Minutes</div>
                         <div style="font-size: 0.72rem; color: var(--text-muted);">Sept 10, 2026 • Approved</div>
                       </div>
-                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="alert('Downloading Q3 2026 Official Approved Minutes PDF.');">PDF ↗</button>
+                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="window.notify?.info('Downloading Q3 2026 Official Approved Minutes PDF.');">PDF ↗</button>
                     </div>
                     <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; display: flex; justify-content: space-between; align-items: center;">
                       <div>
                         <div style="font-weight: 600; font-size: 0.8125rem;">Q2 2026 Minutes</div>
                         <div style="font-size: 0.72rem; color: var(--text-muted);">June 11, 2026 • Approved</div>
                       </div>
-                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="alert('Downloading Q2 2026 Official Approved Minutes PDF.');">PDF ↗</button>
+                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="window.notify?.info('Downloading Q2 2026 Official Approved Minutes PDF.');">PDF ↗</button>
                     </div>
                     <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; display: flex; justify-content: space-between; align-items: center;">
                       <div>
                         <div style="font-weight: 600; font-size: 0.8125rem;">Q1 2026 Minutes</div>
                         <div style="font-size: 0.72rem; color: var(--text-muted);">March 12, 2026 • Approved</div>
                       </div>
-                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="alert('Downloading Q1 2026 Official Approved Minutes PDF.');">PDF ↗</button>
+                      <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.72rem; padding: 2px 8px;" onclick="window.notify?.info('Downloading Q1 2026 Official Approved Minutes PDF.');">PDF ↗</button>
                     </div>
                   </div>
                 </div>
@@ -2860,21 +2877,21 @@
                           <td style="padding: 10px 14px;">Authorization of U.S. Bank Custodial Escrow Account for Resident Earned Wages</td>
                           <td style="padding: 10px 14px; color: var(--text-muted);">Oct 14, 2026</td>
                           <td style="padding: 10px 14px;"><span class="status-badge-live badge-compliant" style="font-size: 0.72rem;">Passed (5-0)</span></td>
-                          <td style="padding: 10px 14px; text-align: right;"><button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="alert('Viewing Resolution 2026-07 Signed Certificate.');">View Signed PDF</button></td>
+                          <td style="padding: 10px 14px; text-align: right;"><button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="window.notify?.info('Viewing Resolution 2026-07 Signed Certificate.');">View Signed PDF</button></td>
                         </tr>
                         <tr style="border-bottom: 1px solid var(--border-color);">
                           <td style="padding: 10px 14px; font-weight: 700; color: #4338ca;">Res 2026-06</td>
                           <td style="padding: 10px 14px;">Formal Adoption of 2026-2027 Teen Challenge GSNL Curriculum Licensing Agreement</td>
                           <td style="padding: 10px 14px; color: var(--text-muted);">Sept 10, 2026</td>
                           <td style="padding: 10px 14px;"><span class="status-badge-live badge-compliant" style="font-size: 0.72rem;">Passed (5-0)</span></td>
-                          <td style="padding: 10px 14px; text-align: right;"><button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="alert('Viewing Resolution 2026-06 Signed Certificate.');">View Signed PDF</button></td>
+                          <td style="padding: 10px 14px; text-align: right;"><button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="window.notify?.info('Viewing Resolution 2026-06 Signed Certificate.');">View Signed PDF</button></td>
                         </tr>
                         <tr>
                           <td style="padding: 10px 14px; font-weight: 700; color: #4338ca;">Res 2026-05</td>
                           <td style="padding: 10px 14px;">Annual Reappointment of Executive Officers & Fiduciary Committee Assignments</td>
                           <td style="padding: 10px 14px; color: var(--text-muted);">June 11, 2026</td>
                           <td style="padding: 10px 14px;"><span class="status-badge-live badge-compliant" style="font-size: 0.72rem;">Passed (Unanimous)</span></td>
-                          <td style="padding: 10px 14px; text-align: right;"><button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="alert('Viewing Resolution 2026-05 Signed Certificate.');">View Signed PDF</button></td>
+                          <td style="padding: 10px 14px; text-align: right;"><button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="window.notify?.info('Viewing Resolution 2026-05 Signed Certificate.');">View Signed PDF</button></td>
                         </tr>
                       </tbody>
                     </table>
@@ -2931,7 +2948,7 @@
                     <button type="button" class="btn btn-sm btn-accent" id="btnApproveVanExpenditure">
                       ✓ Authorize Expenditure ($2,450.00)
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Viewing attached quote: Les_Schwab_Van_Estimate_8492.pdf');">
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Viewing attached quote: Les_Schwab_Van_Estimate_8492.pdf');">
                       📄 Review Detailed Vendor Quote
                     </button>
                   </div>
@@ -2959,7 +2976,7 @@
                       <div style="font-weight: 700; font-size: 0.85rem; color: var(--color-primary);">IRS 501(c)(3) Tax Exemption Determination</div>
                       <div style="font-size: 0.72rem; color: var(--text-muted);">Federal Non-Profit Tax Status Letter • Form 1023 Archive</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Opening IRS_501c3_Determination_Letter.pdf');">View PDF</button>
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Opening IRS_501c3_Determination_Letter.pdf');">View PDF</button>
                   </div>
 
                   <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; display: flex; justify-content: space-between; align-items: center;">
@@ -2967,7 +2984,7 @@
                       <div style="font-weight: 700; font-size: 0.85rem; color: var(--color-primary);">Clean Pathways Corporate Bylaws & Governance</div>
                       <div style="font-size: 0.72rem; color: var(--text-muted);">Adopted Corporate Bylaws & Board Governance Standards</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Opening Clean_Pathways_Official_Bylaws_2024.pdf');">View PDF</button>
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Opening Clean_Pathways_Official_Bylaws_2024.pdf');">View PDF</button>
                   </div>
 
                   <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; display: flex; justify-content: space-between; align-items: center;">
@@ -2975,7 +2992,7 @@
                       <div style="font-weight: 700; font-size: 0.85rem; color: var(--color-primary);">IRS Form 990 Annual Informational Return</div>
                       <div style="font-size: 0.72rem; color: var(--text-muted);">Fiscal Year 2025 Public Inspection Copy</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Opening Form_990_CleanPathways_FY2025.pdf');">View PDF</button>
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Opening Form_990_CleanPathways_FY2025.pdf');">View PDF</button>
                   </div>
 
                   <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; display: flex; justify-content: space-between; align-items: center;">
@@ -2983,7 +3000,7 @@
                       <div style="font-weight: 700; font-size: 0.85rem; color: var(--color-primary);">Board Ethics & Conflict of Interest Policy</div>
                       <div style="font-size: 0.72rem; color: var(--text-muted);">Annual Signed Compliance Statements by Board Members</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Opening Conflict_of_Interest_Whistleblower_Policy.pdf');">View PDF</button>
+                    <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Opening Conflict_of_Interest_Whistleblower_Policy.pdf');">View PDF</button>
                   </div>
 
                 </div>
@@ -4075,4 +4092,31 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/dashboard.js') }}"></script>
+  <script>
+    document.getElementById('portalLogoutForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: new FormData(form),
+          credentials: 'same-origin',
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          window.notify?.error(data.message || 'Unable to sign out.');
+          return;
+        }
+        window.notify?.success(data.message || 'Signed out.');
+        window.location.href = data.redirect || '/login';
+      } catch (_) {
+        window.notify?.error('Network error during sign out.');
+      }
+    });
+  </script>
 @endpush

@@ -4,7 +4,7 @@
  * Becomes starting point for Clean Pathways profile.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const roleCards = document.querySelectorAll('.role-card');
   const roleInput = document.getElementById('selectedRoleInput');
   const studentFields = document.getElementById('studentSpecificFields');
@@ -14,12 +14,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const roleCardBoard = document.getElementById('roleCardBoard');
   const appForm = document.getElementById('cleanPathwaysAppForm');
 
-  const isBoardRecruiting = localStorage.getItem('cp_board_recruiting') !== 'closed';
+  let isBoardRecruiting = true;
+  let isActivelyHiring = false;
+  try {
+    const res = await fetch('/api/v1/public/site-status', { headers: { Accept: 'application/json' } });
+    if (res.ok) {
+      const payload = await res.json();
+      isBoardRecruiting = (payload?.data?.boardRecruiting || 'open') !== 'closed';
+      isActivelyHiring = (payload?.data?.hiringStatus || 'not_hiring') === 'actively_hiring';
+    }
+  } catch (err) {
+    // Keep defaults if API unavailable.
+  }
+
   if (roleCardBoard) {
     roleCardBoard.style.display = isBoardRecruiting ? 'block' : 'none';
   }
 
-  const isActivelyHiring = localStorage.getItem('cp_hiring_status') === 'actively_hiring';
   const roleTitleEmployee = document.getElementById('roleTitleEmployee');
   const roleDescEmployee = document.getElementById('roleDescEmployee');
   if (roleTitleEmployee && roleDescEmployee) {
@@ -99,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!response.ok) {
           const data = await response.json().catch(() => ({}));
           const firstError = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Unable to submit application.');
-          alert(firstError);
+          window.notify?.error(firstError);
           return;
         }
 
@@ -110,8 +121,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         appForm.reset();
         selectRole(requestedRole);
+        window.notify?.success('Application submitted successfully.');
       } catch (err) {
-        alert('Network error. Please try again.');
+        window.notify?.error('Network error. Please try again.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;

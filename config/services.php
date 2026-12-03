@@ -42,6 +42,18 @@ return [
     'paypal' => [
         'hosted_button_id' => env('PAYPAL_HOSTED_BUTTON_ID', '7W3J7GVEGRGTW'),
         'item_name' => env('PAYPAL_ITEM_NAME', 'Clean Pathways Donation'),
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+    ],
+
+    'cleanpathways' => [
+        'emails' => [
+            'default' => env('EMAIL_FROM_DEFAULT', 'admin@cleanpathways.com'),
+            'admissions' => env('EMAIL_ADMISSIONS', 'admissions@cleanpathways.com'),
+            'admin' => env('EMAIL_ADMIN', 'admin@cleanpathways.com'),
+            'president' => env('EMAIL_PRESIDENT', 'president@cleanpathways.com'),
+            'treasurer' => env('EMAIL_TREASURER', 'treasurer@cleanpathways.com'),
+            'secretary' => env('EMAIL_SECRETARY', 'secretary@cleanpathways.com'),
+        ],
     ],
 
 ];

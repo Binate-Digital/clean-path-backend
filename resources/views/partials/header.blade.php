@@ -31,7 +31,13 @@
         <li class="nav-item"><a href="{{ route('resources') }}" class="nav-link {{ ($active ?? '') === 'resources' ? 'active' : '' }}">Resources</a></li>
         <li class="nav-item"><a href="{{ route('events') }}" class="nav-link {{ ($active ?? '') === 'events' ? 'active' : '' }}">Events</a></li>
         <li class="nav-item"><a href="{{ route('testimonials') }}" class="nav-link {{ ($active ?? '') === 'testimonials' ? 'active' : '' }}">Stories</a></li>
-        <li class="nav-item"><a href="{{ route('portal-preview') }}" class="nav-link {{ ($active ?? '') === 'portal-preview' ? 'active' : '' }}" style="color: #6366f1;">Portal Demo</a></li>
+        <li class="nav-item">
+          @auth
+            <a href="{{ route('portal') }}" class="nav-link {{ in_array(($active ?? ''), ['portal-preview', 'portal'], true) ? 'active' : '' }}" style="color: #6366f1;">Portal</a>
+          @else
+            <a href="{{ route('login') }}" class="nav-link {{ ($active ?? '') === 'portal' ? 'active' : '' }}" style="color: #6366f1;">Portal Login</a>
+          @endauth
+        </li>
         <li class="nav-item"><a href="{{ route('contact') }}" class="nav-link {{ ($active ?? '') === 'contact' ? 'active' : '' }}">Contact</a></li>
       </ul>
 

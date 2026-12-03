@@ -1,0 +1,164 @@
+{
+  "elevation": {
+    "name": "Elevation Church Utah",
+    "location": "Clearfield, UT",
+    "feedType": "Podcast & Sermon Audio Feed",
+    "feedUrl": "https://elevationchurchutah.com/sermons/feed/",
+    "alternativeNote": "Apple Podcasts & YouTube Live Sermon Streams",
+    "website": "https://elevationchurchutah.com",
+    "badge": "Clearfield • Sunday 10:00 AM",
+    "items": [
+      {
+        "title": "Walking in Freedom: Breaking the Old Cycle",
+        "series": "Transformed Life Series",
+        "speaker": "Pastor Matt Davis",
+        "date": "Sunday, Nov 01, 2026",
+        "summary": "Exploring Ephesians 4:22-24 on putting off your old habits, emotional baggage, and being renewed through daily discipleship with Christ.",
+        "duration": "38 mins"
+      },
+      {
+        "title": "The Armor of God in Daily Temptation",
+        "series": "Spiritual Warfare in Recovery",
+        "speaker": "Guest Speaker Elder John",
+        "date": "Sunday, Oct 25, 2026",
+        "summary": "Equipping men with biblical armor, accountability brotherhood, and spiritual boundaries when triggers arise.",
+        "duration": "42 mins"
+      }
+    ]
+  },
+  "alpine": {
+    "name": "Alpine Church (Layton Campus)",
+    "location": "Layton, UT",
+    "feedType": "Weekly Sermon Audio RSS Feed",
+    "feedUrl": "https://alpinechurch.org/feed/podcast",
+    "alternativeNote": "Alpine Media Hub & Spotify Podcast Channel",
+    "website": "https://alpinechurch.org",
+    "badge": "Layton • Sunday 9:00 & 10:45 AM",
+    "items": [
+      {
+        "title": "Grace That Heals: From Brokenness to Restoration",
+        "series": "Unshakable Grace",
+        "speaker": "Pastor Bryan",
+        "date": "Sunday, Nov 01, 2026",
+        "summary": "Understanding how God's grace forgives the past and actively empowers us to live disciplined, sober, purposeful lives today.",
+        "duration": "35 mins"
+      },
+      {
+        "title": "Authentic Brotherhood & Honest Living",
+        "series": "Men of Integrity",
+        "speaker": "Associate Pastor Tom",
+        "date": "Sunday, Oct 25, 2026",
+        "summary": "Why recovery requires stepping out of secrecy into genuine transparency with trusted brothers and mentors.",
+        "duration": "40 mins"
+      }
+    ]
+  },
+  "layton-hills": {
+    "name": "Layton Hills Baptist Church",
+    "location": "Layton, UT",
+    "feedType": "Sermon Audio & Weekly Bulletin Feed",
+    "feedUrl": "https://www.laytonhillsbaptist.org/sermons.rss",
+    "alternativeNote": "SermonAudio.com / Layton Hills Channel",
+    "website": "https://www.laytonhillsbaptist.org",
+    "badge": "Layton • Sunday 10:30 AM",
+    "items": [
+      {
+        "title": "Renewing the Mind: Romans 12:1-2",
+        "series": "Exposition of Romans",
+        "speaker": "Pastor David Miller",
+        "date": "Sunday, Nov 01, 2026",
+        "summary": "Do not conform to the pattern of this world, but be transformed by the renewing of your mind through daily scripture memorization.",
+        "duration": "45 mins"
+      },
+      {
+        "title": "Steadfast Hope in the Midst of the Valley",
+        "series": "Trusting God's Sovereignty",
+        "speaker": "Pastor David Miller",
+        "date": "Sunday, Oct 25, 2026",
+        "summary": "God's providential care when life feels overwhelming and how perseverance produces tested character.",
+        "duration": "44 mins"
+      }
+    ]
+  },
+  "clearfield": {
+    "name": "Clearfield Community Church",
+    "location": "Clearfield, UT",
+    "feedType": "Sunday Message & Community Audio Feed",
+    "feedUrl": "https://www.clearfieldcommunitychurch.org/feed",
+    "alternativeNote": "Vimeo Sermon Archives & Facebook Live Broadcast",
+    "website": "https://www.clearfieldcommunitychurch.org",
+    "badge": "Clearfield • Sunday 11:00 AM",
+    "items": [
+      {
+        "title": "A Clean Slate: Forgiveness Received & Given",
+        "series": "The Power of the Cross",
+        "speaker": "Pastor Mark Henderson",
+        "date": "Sunday, Nov 01, 2026",
+        "summary": "Leaving guilt and self-condemnation at the altar, making amends, and walking forward with a clean conscience.",
+        "duration": "32 mins"
+      },
+      {
+        "title": "Serving Others as the Road to Sobriety",
+        "series": "Faith in Action",
+        "speaker": "Deacon Paul Evans",
+        "date": "Sunday, Oct 25, 2026",
+        "summary": "Practical service to neighbors, elderly community members, and brothers as a proven antidote to self-centered isolation.",
+        "duration": "36 mins"
+      }
+    ]
+  },
+  "lds": {
+    "name": "The Church of Jesus Christ of Latter-day Saints",
+    "location": "Davis County, UT",
+    "feedType": "Addiction Recovery Program (ARP) & Newsroom Feed",
+    "feedUrl": "https://www.churchofjesuschrist.org/arp/podcast.xml",
+    "alternativeNote": "LDS Gospel Voice App, Church News & Local Davis County ARP Meetings",
+    "website": "https://www.churchofjesuschrist.org",
+    "badge": "Davis County Congregations & ARP Groups",
+    "items": [
+      {
+        "title": "ARP Step 1 & 2: Honesty, Surrender & Faith in Christ",
+        "series": "LDS 12-Step Spiritual Principles",
+        "speaker": "ARP Facilitator Panel",
+        "date": "Weekly Broadcast, Oct 2026",
+        "summary": "Admitting personal powerlessness over addiction and realizing that Jesus Christ alone has the divine power to restore us to spiritual wholeness.",
+        "duration": "28 mins"
+      },
+      {
+        "title": "Overcoming Emotional Relapse Triggers with Prayer",
+        "series": "Spiritual Resilience",
+        "speaker": "Elder James & Sister Ruth",
+        "date": "Monthly Recovery Series, Oct 2026",
+        "summary": "Recognizing early warning signs (resentment, exhaustion, pride) and establishing immediate accountability barriers.",
+        "duration": "34 mins"
+      }
+    ]
+  },
+  "valley-camp": {
+    "name": "Valley Camp (Fellowship & Retreat Center)",
+    "location": "Ogden Canyon / Eden, UT",
+    "feedType": "Retreat Schedule & Fellowship Announcements Feed",
+    "feedUrl": "https://www.valleycamputah.com/",
+    "alternativeNote": "Valley Camp Physical Bulletin Board & Retreat Coordinator Line",
+    "website": "https://www.valleycamputah.com",
+    "badge": "Ogden Canyon • Camp & Retreat Grounds",
+    "items": [
+      {
+        "title": "Fall Men's Wilderness Recovery Retreat 2026",
+        "series": "Wilderness Fellowship & Discipleship",
+        "speaker": "Clean Pathways & Partner Fellowship",
+        "date": "Scheduled: Nov 20-22, 2026",
+        "summary": "A weekend of brotherhood, mountain campfires, discipleship workshops, and quiet prayer in the Ogden Valley.",
+        "duration": "3-Day Weekend Retreat"
+      },
+      {
+        "title": "Community Firewood Service Day & Barbecue Fellowship",
+        "series": "Community Work & Stewardship",
+        "speaker": "Valley Camp Grounds Ministry",
+        "date": "Saturday, Nov 14, 2026",
+        "summary": "Volunteering together to split wood and prepare winter cabins, followed by open worship and fellowship barbecue.",
+        "duration": "9:00 AM – 2:00 PM"
+      }
+    ]
+  }
+}

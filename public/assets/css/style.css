@@ -67,6 +67,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 body {
@@ -78,6 +79,9 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
+  width: 100%;
+  max-width: 100%;
 }
 
 /* Headings */
@@ -101,11 +105,11 @@ img { max-width: 100%; height: auto; display: block; }
 /* Container */
 .container {
   width: 100%;
-  max-width: var(--max-width);
+  max-width: min(var(--max-width), 100%);
   margin-left: auto;
   margin-right: auto;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: clamp(12px, 3vw, 24px);
+  padding-right: clamp(12px, 3vw, 24px);
 }
 
 /* ==========================================================================
@@ -156,6 +160,8 @@ img { max-width: 100%; height: auto; display: block; }
   align-items: center;
   gap: 16px;
   font-size: 0.8125rem;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .crisis-top-right a {
@@ -995,13 +1001,13 @@ img { max-width: 100%; height: auto; display: block; }
 
 .grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 28px;
 }
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 36px;
 }
 
@@ -1274,5 +1280,56 @@ img { max-width: 100%; height: auto; display: block; }
     right: 16px;
     padding: 10px 14px;
     font-size: 0.75rem;
+  }
+}
+
+/* Landscape phones / short viewports — prevent horizontal crush/overflow */
+@media (max-width: 960px) and (orientation: landscape),
+       (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --header-height: 64px;
+  }
+
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .crisis-top-bar {
+    display: none;
+  }
+
+  .navbar {
+    height: var(--header-height);
+    gap: 8px;
+  }
+
+  .brand-logo img {
+    height: 36px;
+  }
+
+  .nav-actions .btn-accent {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  .section {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 700px) and (orientation: landscape) {
+  .footer-grid {
+    grid-template-columns: 1fr;
   }
 }

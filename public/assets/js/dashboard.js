@@ -421,7 +421,7 @@ function initCertificateModal() {
 
   if (sendAuthoritiesBtn) {
     sendAuthoritiesBtn.addEventListener('click', () => {
-      alert("Official Certificate transmitted to Davis County Probation & Case Records with cryptographic timestamp.");
+      window.notify?.info("Official Certificate transmitted to Davis County Probation & Case Records with cryptographic timestamp.");
       showPortalToast("✓ Official verification copy routed to supervising authorities.");
     });
   }
@@ -766,7 +766,7 @@ function initPartnerPortal() {
         <td style="padding: 12px 16px; color: var(--text-muted);">Today</td>
         <td style="padding: 12px 16px;"><span class="status-badge-live badge-compliant">Transmitted to Director</span></td>
         <td style="padding: 12px 16px; text-align: right;">
-          <button type="button" class="btn btn-sm btn-outline-blue" onclick="alert('Viewing Shared Partner Record.')">Preview</button>
+          <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Viewing Shared Partner Record.')">Preview</button>
         </td>
       `;
       tbody.insertBefore(tr, tbody.firstChild);
@@ -2174,7 +2174,7 @@ function initFamilySupportManager() {
 
           <div style="border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
             <span style="font-size: 0.75rem; color: var(--text-muted);">Contact: ${phone}</span>
-            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="alert('Viewing message log with ${fullName.replace(/'/g, "\\'")}.');">
+            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="window.notify?.info('Viewing message log with ${fullName.replace(/'/g, "\\'")}.');">
               💬 Log Message / Call
             </button>
           </div>
@@ -2226,52 +2226,108 @@ function initAdminToggles() {
   const boardStatusText = document.getElementById('boardRecruitStatusText');
   const toggleHiring = document.getElementById('toggleAdminHiringStatus');
   const hiringStatusText = document.getElementById('hiringStatusText');
+  const canManageSiteSettings = !!(window.CP_PORTAL_USER && window.CP_PORTAL_USER.canManageSiteSettings);
 
-  if (toggleBoard) {
-    const savedBoard = localStorage.getItem('cp_board_recruiting') || 'open';
-    toggleBoard.checked = (savedBoard === 'open');
-    if (boardStatusText) {
-      boardStatusText.innerHTML = toggleBoard.checked
-        ? 'Currently: <strong style="color: #16a34a;">OPEN</strong> (Public "Join Our Board – Apply Now" button visible)'
-        : 'Currently: <strong style="color: #dc2626;">CLOSED</strong> (Public button hidden, recruitment closed)';
+  if (!canManageSiteSettings) {
+    [toggleBoard, toggleHiring].forEach((el) => {
+      if (el) {
+        el.disabled = true;
+        el.title = 'Only a signed-in Executive Director can change this setting.';
+      }
+    });
+  }
+
+  async function loadSiteStatusIntoToggles() {
+    try {
+      const res = await fetch('/api/v1/public/site-status', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return { boardRecruiting: 'open', hiringStatus: 'not_hiring' };
+      const payload = await res.json();
+      return payload.data || { boardRecruiting: 'open', hiringStatus: 'not_hiring' };
+    } catch (err) {
+      return { boardRecruiting: 'open', hiringStatus: 'not_hiring' };
     }
+  }
 
-    toggleBoard.addEventListener('change', () => {
-      const isRecruiting = toggleBoard.checked;
-      localStorage.setItem('cp_board_recruiting', isRecruiting ? 'open' : 'closed');
+  async function saveSiteSettings(partial) {
+    const res = await fetch('/api/v1/admin/site-settings', {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify(partial),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        throw new Error('Please sign in again to update site settings.');
+      }
+      if (res.status === 403) {
+        throw new Error(data.message || 'Only the Executive Director can update site settings.');
+      }
+      throw new Error(data.message || 'Unable to save site settings.');
+    }
+    return res.json();
+  }
+
+  loadSiteStatusIntoToggles().then((status) => {
+    if (toggleBoard) {
+      toggleBoard.checked = (status.boardRecruiting || 'open') === 'open';
       if (boardStatusText) {
-        boardStatusText.innerHTML = isRecruiting
+        boardStatusText.innerHTML = toggleBoard.checked
           ? 'Currently: <strong style="color: #16a34a;">OPEN</strong> (Public "Join Our Board – Apply Now" button visible)'
           : 'Currently: <strong style="color: #dc2626;">CLOSED</strong> (Public button hidden, recruitment closed)';
       }
-      showPortalToast(isRecruiting 
-        ? '🏛️ Board Member Recruitment is now OPEN. Public cards & application live on website.'
-        : '🔒 Board Member Recruitment is now CLOSED. Public recruitment buttons hidden.');
-    });
-  }
 
-  if (toggleHiring) {
-    const savedHiring = localStorage.getItem('cp_hiring_status') || 'not_hiring';
-    toggleHiring.checked = (savedHiring === 'actively_hiring');
-    if (hiringStatusText) {
-      hiringStatusText.innerHTML = toggleHiring.checked
-        ? 'Currently: <strong style="color: #16a34a;">ACTIVELY HIRING</strong> (Public banner: "We\'re Hiring – View Open Positions")'
-        : 'Currently: <strong>GROWING OUR CAPACITY</strong> (Future expressions of interest)';
+      toggleBoard.addEventListener('change', async () => {
+        const isRecruiting = toggleBoard.checked;
+        try {
+          await saveSiteSettings({ board_recruiting: isRecruiting ? 'open' : 'closed' });
+          if (boardStatusText) {
+            boardStatusText.innerHTML = isRecruiting
+              ? 'Currently: <strong style="color: #16a34a;">OPEN</strong> (Public "Join Our Board – Apply Now" button visible)'
+              : 'Currently: <strong style="color: #dc2626;">CLOSED</strong> (Public button hidden, recruitment closed)';
+          }
+          showPortalToast(isRecruiting
+            ? '🏛️ Board Member Recruitment is now OPEN. Public cards & application live on website.'
+            : '🔒 Board Member Recruitment is now CLOSED. Public recruitment buttons hidden.');
+        } catch (err) {
+          toggleBoard.checked = !isRecruiting;
+          showPortalToast(err.message || 'Failed to update board recruitment setting.');
+        }
+      });
     }
 
-    toggleHiring.addEventListener('change', () => {
-      const isHiring = toggleHiring.checked;
-      localStorage.setItem('cp_hiring_status', isHiring ? 'actively_hiring' : 'not_hiring');
+    if (toggleHiring) {
+      toggleHiring.checked = (status.hiringStatus || 'not_hiring') === 'actively_hiring';
       if (hiringStatusText) {
-        hiringStatusText.innerHTML = isHiring
+        hiringStatusText.innerHTML = toggleHiring.checked
           ? 'Currently: <strong style="color: #16a34a;">ACTIVELY HIRING</strong> (Public banner: "We\'re Hiring – View Open Positions")'
           : 'Currently: <strong>GROWING OUR CAPACITY</strong> (Future expressions of interest)';
       }
-      showPortalToast(isHiring
-        ? '💼 Hiring status set to ACTIVELY HIRING. Public "We\'re Hiring" badge active.'
-        : '🌱 Hiring status set to GROWING OUR CAPACITY (Accepting future inquiries).');
-    });
-  }
+
+      toggleHiring.addEventListener('change', async () => {
+        const isHiring = toggleHiring.checked;
+        try {
+          await saveSiteSettings({ hiring_status: isHiring ? 'actively_hiring' : 'not_hiring' });
+          if (hiringStatusText) {
+            hiringStatusText.innerHTML = isHiring
+              ? 'Currently: <strong style="color: #16a34a;">ACTIVELY HIRING</strong> (Public banner: "We\'re Hiring – View Open Positions")'
+              : 'Currently: <strong>GROWING OUR CAPACITY</strong> (Future expressions of interest)';
+          }
+          showPortalToast(isHiring
+            ? '💼 Hiring status set to ACTIVELY HIRING. Public "We\'re Hiring" badge active.'
+            : '🌱 Hiring status set to GROWING OUR CAPACITY (Accepting future inquiries).');
+        } catch (err) {
+          toggleHiring.checked = !isHiring;
+          showPortalToast(err.message || 'Failed to update hiring status.');
+        }
+      });
+    }
+  });
 }
 
 /* --------------------------------------------------------------------------
@@ -2336,14 +2392,14 @@ function initBoardPortal() {
 
   if (btnPacket) {
     btnPacket.addEventListener('click', () => {
-      alert('Downloading Clean Pathways Q4 Official Board Packet (PDF):\n• Executive Director Report (Executive Director)\n• U.S. Bank Fiduciary Balance Sheets\n• Resolution 2026-08 (Facility Lease & Expansion)\n• Passenger Van Overhaul Bid & Specifications');
+      window.notify?.info('Downloading Clean Pathways Q4 Official Board Packet (PDF):\n• Executive Director Report (Executive Director)\n• U.S. Bank Fiduciary Balance Sheets\n• Resolution 2026-08 (Facility Lease & Expansion)\n• Passenger Van Overhaul Bid & Specifications');
       showPortalToast('📥 Q4 Board Packet downloaded successfully.');
     });
   }
 
   if (btnZoom) {
     btnZoom.addEventListener('click', () => {
-      alert('Connecting to Clean Pathways Board Video Bridge (Zoom ID: 849-209-1100).\nSession Host: Pastor Robert Vance (Board Chair)\nAttendees: Executive Director Executive Director, Treasurer Linda Myers, CPA.');
+      window.notify?.info('Connecting to Clean Pathways Board Video Bridge (Zoom ID: 849-209-1100).\nSession Host: Pastor Robert Vance (Board Chair)\nAttendees: Executive Director Executive Director, Treasurer Linda Myers, CPA.');
       showPortalToast('🎥 Joining remote Board of Directors session...');
     });
   }
@@ -2416,7 +2472,7 @@ function initOrgFinanceHub() {
           <td style="padding: 10px 14px; font-weight: 700; color: var(--color-primary);">${spend}</td>
           <td style="padding: 10px 14px;"><span class="status-badge-live badge-compliant" style="font-size: 0.7rem;">✓ Active / Verified</span></td>
           <td style="padding: 10px 14px; text-align: right;">
-            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="alert('Viewing vendor agreement: ${name.replace(/'/g, "\\'")}');">Agreement</button>
+            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="window.notify?.info('Viewing vendor agreement: ${name.replace(/'/g, "\\'")}');">Agreement</button>
           </td>
         `;
         vendorTbody.insertBefore(tr, vendorTbody.firstChild);

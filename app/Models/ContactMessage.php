@@ -14,6 +14,7 @@ class ContactMessage extends Model
         'phone',
         'email',
         'subject',
+        'routed_to_email',
         'message',
         'status',
         'ip_address',

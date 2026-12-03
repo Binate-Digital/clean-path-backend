@@ -1,0 +1,258 @@
+[
+  {
+    "name": "Valley Camp (Fellowship & Retreat Center)",
+    "category": "faith-churches",
+    "categoryLabel": "Faith & Fellowship Retreat",
+    "desc": "Dedicated Christian fellowship camp and recovery retreat grounds in Ogden Canyon / Eden, offering peaceful spiritual restoration.",
+    "url": "https://www.valleycamputah.com",
+    "badge": "Valley Camp • Retreat Center"
+  },
+  {
+    "name": "Elevation Church Utah",
+    "category": "faith-churches",
+    "categoryLabel": "Local Davis County Church",
+    "desc": "Christ-centered worship community located in Clearfield, UT, with small groups, discipleship, and recovery support.",
+    "url": "https://elevationchurchutah.com",
+    "badge": "Clearfield, UT • Worship & Groups"
+  },
+  {
+    "name": "Alpine Church (Layton Campus)",
+    "category": "faith-churches",
+    "categoryLabel": "Local Davis County Church",
+    "desc": "Welcoming community church in Layton focusing on relational discipleship, grace, and life transformation.",
+    "url": "https://alpinechurch.org",
+    "badge": "Layton, UT • Christian Community"
+  },
+  {
+    "name": "Layton Hills Baptist Church",
+    "category": "faith-churches",
+    "categoryLabel": "Local Davis County Church",
+    "desc": "Expository Bible teaching, men's ministry, and community outreach serving Davis County families.",
+    "url": "https://www.laytonhillsbaptist.org",
+    "badge": "Layton, UT • Baptist Fellowship"
+  },
+  {
+    "name": "Clearfield Community Church",
+    "category": "faith-churches",
+    "categoryLabel": "Local Davis County Church",
+    "desc": "Interdenominational Christian body serving Clearfield and Hill Air Force Base community with weekly study and recovery support.",
+    "url": "https://www.clearfieldcommunitychurch.org",
+    "badge": "Clearfield, UT • Community Church"
+  },
+  {
+    "name": "The Church of Jesus Christ of Latter-day Saints (Davis County)",
+    "category": "faith-churches",
+    "categoryLabel": "Local Davis County Congregation",
+    "desc": "Davis County congregations and LDS Addiction Recovery Program (ARP) 12-step support groups.",
+    "url": "https://www.churchofjesuschrist.org",
+    "badge": "Davis County • Addiction Recovery Groups"
+  },
+  {
+    "name": "Utah Addiction Centers",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Comprehensive dual-diagnosis, medical detox, and personalized residential substance treatment.",
+    "url": "https://utahaddictioncenters.com",
+    "badge": "Residential & Detox"
+  },
+  {
+    "name": "Odyssey House Utah",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Empowering individuals to heal and build whole lives through evidence-based behavioral health and addiction care.",
+    "url": "https://www.odysseyhouse.org",
+    "badge": "Non-Profit Care"
+  },
+  {
+    "name": "House of Hope",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Healing lives and inspiring hope through specialized residential and outpatient recovery programs.",
+    "url": "https://houseofhopeut.org",
+    "badge": "Specialized Programs"
+  },
+  {
+    "name": "Steps Recovery Centers",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Accredited drug and alcohol rehab centers throughout Utah offering detox, residential, and day treatment.",
+    "url": "https://www.stepsrecovery.com",
+    "badge": "Detox & Inpatient"
+  },
+  {
+    "name": "Brighton Recovery Center",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Luxury modern clinical recovery center offering holistic addiction treatment and trauma care.",
+    "url": "https://brightonrecoverycenter.com",
+    "badge": "Clinical & Trauma"
+  },
+  {
+    "name": "Valley Behavioral Health",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Community mental health and addiction recovery services serving Salt Lake and surrounding areas.",
+    "url": "https://www.valleycares.com",
+    "badge": "Community Health"
+  },
+  {
+    "name": "Huntsman Mental Health Institute (HMHI)",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "World-class psychiatric and crisis intervention care provided through University of Utah Health.",
+    "url": "https://healthcare.utah.edu/hmhi",
+    "badge": "Crisis & Inpatient"
+  },
+  {
+    "name": "Davis Behavioral Health",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Local Davis County mental health and addiction prevention, treatment, and recovery services.",
+    "url": "https://dbhutah.org",
+    "badge": "Davis County Partner"
+  },
+  {
+    "name": "Weber Human Services",
+    "category": "treatment",
+    "categoryLabel": "Utah Treatment Center",
+    "desc": "Public agency providing behavioral health and substance use disorder treatment in Northern Utah.",
+    "url": "https://www.weberhs.net",
+    "badge": "Northern Utah"
+  },
+  {
+    "name": "Sober Living Utah",
+    "category": "sober-living",
+    "categoryLabel": "Sober Living",
+    "desc": "Structured, supportive recovery housing for men and women making the transition to independent life.",
+    "url": "https://soberlivingutah.com",
+    "badge": "Transitional"
+  },
+  {
+    "name": "Brighton Sober Living",
+    "category": "sober-living",
+    "categoryLabel": "Sober Living",
+    "desc": "Safe, upscale sober living homes with peer accountability and community reintegration support.",
+    "url": "https://brightonsoberliving.com",
+    "badge": "Structured Housing"
+  },
+  {
+    "name": "Recovery Ways Housing",
+    "category": "sober-living",
+    "categoryLabel": "Sober Living",
+    "desc": "Safe sober homes offering step-down community care following completion of residential rehab.",
+    "url": "https://recoveryways.com",
+    "badge": "Step-Down Living"
+  },
+  {
+    "name": "Men’s Transitional Housing Utah",
+    "category": "sober-living",
+    "categoryLabel": "Sober Living",
+    "desc": "Affordable, faith-friendly residential transitional living for men rebuilding life post-incarceration or addiction.",
+    "url": "https://www.utahtransitionalhousing.org",
+    "badge": "Men's Housing"
+  },
+  {
+    "name": "Utah Dept. of Veterans & Military Affairs",
+    "category": "veterans",
+    "categoryLabel": "Veterans Resource",
+    "desc": "Official Utah state department helping veterans and military families access housing, benefits, and healthcare.",
+    "url": "https://veterans.utah.gov",
+    "badge": "State Agency"
+  },
+  {
+    "name": "VA Salt Lake City Health Care",
+    "category": "veterans",
+    "categoryLabel": "Veterans Resource",
+    "desc": "Comprehensive substance use disorder (SUD) clinic, PTSD clinic, and residential rehabilitation for veterans.",
+    "url": "https://www.va.gov",
+    "badge": "VA Healthcare"
+  },
+  {
+    "name": "Vet Center SLC",
+    "category": "veterans",
+    "categoryLabel": "Veterans Resource",
+    "desc": "Community-based counseling and readjustment services for combat veterans and their families.",
+    "url": "https://www.vetcenter.va.gov",
+    "badge": "Confidential Care"
+  },
+  {
+    "name": "Encircle Utah",
+    "category": "lgbtq",
+    "categoryLabel": "LGBTQ+ Support",
+    "desc": "Safe, welcoming resource houses offering therapy, community dinners, and friendship circles.",
+    "url": "https://encircleutah.org",
+    "badge": "Community House"
+  },
+  {
+    "name": "Utah Pride Center",
+    "category": "lgbtq",
+    "categoryLabel": "LGBTQ+ Support",
+    "desc": "Advocating for LGBTQ+ individuals through wellness programs, suicide prevention, and peer support.",
+    "url": "https://utahpridecenter.org",
+    "badge": "Advocacy & Wellness"
+  },
+  {
+    "name": "The Trevor Project",
+    "category": "lgbtq",
+    "categoryLabel": "LGBTQ+ Support",
+    "desc": "24/7 confidential suicide prevention and crisis intervention services for LGBTQ young people.",
+    "url": "https://www.thetrevorproject.org",
+    "badge": "24/7 Lifeline"
+  },
+  {
+    "name": "GLAAD Resources",
+    "category": "lgbtq",
+    "categoryLabel": "LGBTQ+ Support",
+    "desc": "National directories, educational materials, and crisis support partner links.",
+    "url": "https://www.glaad.org/resources",
+    "badge": "National Directory"
+  },
+  {
+    "name": "SAMHSA Treatment Locator",
+    "category": "national",
+    "categoryLabel": "National Resource",
+    "desc": "Official US Government confidential and anonymous source for persons seeking treatment for substance use.",
+    "url": "https://findtreatment.gov",
+    "badge": "Federal Helpline"
+  },
+  {
+    "name": "Celebrate Recovery",
+    "category": "national",
+    "categoryLabel": "National Resource",
+    "desc": "Christ-centered, 12-step recovery program for anyone struggling with hurt, pain, or addiction of any kind.",
+    "url": "https://www.celebraterecovery.com",
+    "badge": "Faith-Centered"
+  },
+  {
+    "name": "Teen Challenge USA",
+    "category": "national",
+    "categoryLabel": "National Resource",
+    "desc": "Holistic, faith-based residential discipleship program with over 60 years of transformative recovery success.",
+    "url": "https://teenchallengeusa.org",
+    "badge": "Faith Discipleship"
+  },
+  {
+    "name": "AA Meeting Finder (Alcoholics Anonymous)",
+    "category": "national",
+    "categoryLabel": "National Resource",
+    "desc": "Official directory to find in-person and online 12-step recovery meetings across Utah and nationwide.",
+    "url": "https://www.aa.org/find-aa",
+    "badge": "12-Step Community"
+  },
+  {
+    "name": "NA Meeting Finder (Narcotics Anonymous)",
+    "category": "national",
+    "categoryLabel": "National Resource",
+    "desc": "Locate peer-led recovery meetings for individuals seeking freedom from drug dependency.",
+    "url": "https://www.na.org/meetingsearch",
+    "badge": "12-Step Community"
+  },
+  {
+    "name": "CA Meeting Finder (Cocaine Anonymous)",
+    "category": "national",
+    "categoryLabel": "National Resource",
+    "desc": "Fellowship of men and women who share experience, strength and hope to recover from addiction.",
+    "url": "https://www.ca.org/meetings",
+    "badge": "Fellowship"
+  }
+]

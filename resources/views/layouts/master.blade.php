@@ -13,6 +13,7 @@
   <link rel="manifest" href="{{ asset('site.webmanifest') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/pages.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   @stack('styles')
 </head>
 <body>
@@ -24,8 +25,52 @@
   @yield('content')
 
   @include('partials.emergency-modal')
+  @include('partials.event-rsvp-modal')
   @include('partials.footer')
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    toastr.options = {
+      closeButton: true,
+      progressBar: true,
+      positionClass: 'toast-top-right',
+      timeOut: 4500,
+      extendedTimeOut: 1500,
+      newestOnTop: true,
+      preventDuplicates: true,
+    };
+    window.notify = {
+      success: (msg) => toastr.success(msg),
+      error: (msg) => toastr.error(msg),
+      info: (msg) => toastr.info(msg),
+      warning: (msg) => toastr.warning(msg),
+    };
+
+    // Persist toasts across redirects (e.g. login → portal).
+    window.notify.flash = function flashNotify(type, message) {
+      try {
+        sessionStorage.setItem('cp_flash_toast', JSON.stringify({ type: type || 'success', message: message || '' }));
+      } catch (_) {}
+    };
+
+    (function showFlashedToast() {
+      try {
+        const raw = sessionStorage.getItem('cp_flash_toast');
+        if (!raw) return;
+        sessionStorage.removeItem('cp_flash_toast');
+        const payload = JSON.parse(raw);
+        const type = payload.type || 'success';
+        const message = payload.message || '';
+        if (!message) return;
+        if (typeof toastr[type] === 'function') {
+          toastr[type](message);
+        } else {
+          toastr.success(message);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="{{ asset('assets/js/main.js') }}"></script>
   @stack('scripts')
 </body>

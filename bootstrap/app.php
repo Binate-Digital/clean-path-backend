@@ -7,12 +7,24 @@ use Illuminate\Foundation\Configuration\Middleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        apiPrefix: 'api',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'honeypot' => \App\Http\Middleware\Honeypot::class,
+            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'role' => \App\Http\Middleware\EnsureRole::class,
+            'board.clinical' => \App\Http\Middleware\BlockBoardClinicalAccess::class,
+        ]);
+
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('portal'));
+
+        $middleware->validateCsrfTokens(except: [
+            'api/v1/webhooks/paypal',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

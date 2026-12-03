@@ -91,6 +91,8 @@ class PageController extends Controller
 
     public function portalPreview()
     {
-        return view('pages.portal-preview');
+        return view('pages.portal-preview', [
+            'portalUser' => auth()->user(),
+        ]);
     }
 }

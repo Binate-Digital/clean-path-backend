@@ -42,6 +42,13 @@
             <p style="color: var(--text-muted); font-size: 0.9375rem;">
               Tax-exempt receipts are generated automatically upon gift processing.
             </p>
+            <p style="color: var(--text-muted); font-size: 0.8125rem; max-width: 640px; margin: 10px auto 0; line-height: 1.5;">
+              <strong>Donate Now works via PayPal.</strong> Money and PayPal email alerts go to the
+              Clean Pathways PayPal Business account that owns hosted button
+              <code>{{ config('services.paypal.hosted_button_id') }}</code>
+              (configure recipients in PayPal). The site also logs the gift and emails
+              <code>{{ config('services.cleanpathways.emails.treasurer') }}</code> as an internal notice.
+            </p>
           </div>
 
           <!-- Recurring vs One-Time Switch -->

@@ -219,7 +219,7 @@
               </button>
               
               <!-- PDF Application Backup as per Anthony's note -->
-              <a href="#" onclick="alert('Download Clean Pathways Application PDF (Sample Form). In live production, this points to your official PDF document.'); return false;" style="font-size: 0.875rem; color: var(--text-muted); text-decoration: underline;">
+              <a href="#" onclick="window.notify?.info('Download Clean Pathways Application PDF (Sample Form). In live production, this points to your official PDF document.'); return false;" style="font-size: 0.875rem; color: var(--text-muted); text-decoration: underline;">
                 📄 Prefer Paper? Download PDF Application
               </a>
             </div>

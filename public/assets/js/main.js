@@ -12,10 +12,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initQuickEscape();
   initEmergencyModal();
   initScriptureWidget();
+  initPublicStats().finally(() => initCounters());
   initPublicRecruitmentStatus();
   initScrollProgress();
   initFaqAccordion();
-  initCounters();
   initContactForm();
 });
 
@@ -308,7 +308,7 @@ function initContactForm() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         const firstError = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Unable to send message.');
-        alert(firstError);
+        window.notify?.error(firstError);
         return;
       }
 
@@ -318,8 +318,9 @@ function initContactForm() {
         successMsg.scrollIntoView({ behavior: 'smooth' });
       }
       contactForm.reset();
+      window.notify?.success(data.message || 'Your message has been sent securely.');
     } catch (err) {
-      alert('Network error. Please try again.');
+      window.notify?.error('Network error. Please try again.');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -330,17 +331,35 @@ function initContactForm() {
 }
 
 /* --------------------------------------------------------------------------
-   Public Recruitment & Employment Display Controls (Anthony Lopez Update)
+   Public Recruitment & Employment Display Controls (API: /api/v1/public/site-status)
    -------------------------------------------------------------------------- */
-function initPublicRecruitmentStatus() {
-  const isBoardRecruiting = localStorage.getItem('cp_board_recruiting') !== 'closed';
+async function fetchSiteStatus() {
+  try {
+    const res = await fetch('/api/v1/public/site-status', {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error('site-status failed');
+    const payload = await res.json();
+    return payload.data || {};
+  } catch (err) {
+    // Safe fallback if API is temporarily unavailable.
+    return {
+      boardRecruiting: 'open',
+      hiringStatus: 'not_hiring',
+    };
+  }
+}
+
+async function initPublicRecruitmentStatus() {
+  const status = await fetchSiteStatus();
+  const isBoardRecruiting = status.boardRecruiting !== 'closed';
   const boardCard = document.getElementById('boardRecruitmentPublicCard');
-  
+
   if (boardCard) {
     boardCard.style.display = isBoardRecruiting ? 'flex' : 'none';
   }
 
-  const isActivelyHiring = localStorage.getItem('cp_hiring_status') === 'actively_hiring';
+  const isActivelyHiring = status.hiringStatus === 'actively_hiring';
   const empTitle = document.getElementById('employmentSectionTitle');
   const empText = document.getElementById('employmentSectionText');
   const empBtn = document.getElementById('employmentActionButton');
@@ -357,5 +376,20 @@ function initPublicRecruitmentStatus() {
       empBtn.textContent = "Express Future Interest / Submit Resume →";
       empBtn.className = "btn btn-outline-blue";
     }
+  }
+}
+
+async function initPublicStats() {
+  const counter = document.querySelector('.counter-val[data-target="71"], .counter-val[data-stat="legacyStudents"]');
+  try {
+    const res = await fetch('/api/v1/public/stats', { headers: { Accept: 'application/json' } });
+    if (!res.ok) return;
+    const payload = await res.json();
+    const legacy = payload?.data?.legacyStudents;
+    if (counter && typeof legacy === 'number') {
+      counter.setAttribute('data-target', String(legacy));
+    }
+  } catch (err) {
+    // Keep static HTML fallback.
   }
 }

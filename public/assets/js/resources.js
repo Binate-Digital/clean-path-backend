@@ -10,7 +10,7 @@ const resourcesData = [
     category: "faith-churches",
     categoryLabel: "Faith & Fellowship Retreat",
     desc: "Dedicated Christian fellowship camp and recovery retreat grounds in Ogden Canyon / Eden, offering peaceful spiritual restoration.",
-    url: "https://www.valleycamp.org",
+    url: "https://www.valleycamputah.com",
     badge: "Valley Camp • Retreat Center"
   },
   {
@@ -273,7 +273,7 @@ const resourcesData = [
   }
 ];
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const container = document.getElementById('resourcesGrid');
   const searchInput = document.getElementById('resourceSearchInput');
   const filterPills = document.querySelectorAll('.cat-pill');
@@ -281,10 +281,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let activeCategory = 'all';
   let searchTerm = '';
+  let liveResources = resourcesData;
+
+  try {
+    const res = await fetch('/api/v1/public/resources');
+    const json = await res.json();
+    if (res.ok && json.success && Array.isArray(json.data) && json.data.length) {
+      liveResources = json.data;
+    }
+  } catch (_) {
+    // Fall back to embedded static catalog.
+  }
+
+  try {
+    const feedRes = await fetch('/api/v1/public/church-feeds');
+    const feedJson = await feedRes.json();
+    if (feedRes.ok && feedJson.success && feedJson.data && Object.keys(feedJson.data).length) {
+      Object.assign(churchFeedsData, feedJson.data);
+    }
+  } catch (_) {
+    // Keep embedded church feed fallback.
+  }
 
   renderResources();
 
-  // Search input event
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       searchTerm = e.target.value.toLowerCase().trim();
@@ -292,7 +312,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Filter pills events
   filterPills.forEach(pill => {
     pill.addEventListener('click', () => {
       filterPills.forEach(p => p.classList.remove('active'));
@@ -305,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderResources() {
     if (!container) return;
 
-    const filtered = resourcesData.filter(item => {
+    const filtered = liveResources.filter(item => {
       const matchesCategory = (activeCategory === 'all' || item.category === activeCategory);
       const matchesSearch = item.name.toLowerCase().includes(searchTerm) ||
                             item.desc.toLowerCase().includes(searchTerm) ||
@@ -330,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
     container.innerHTML = filtered.map(item => `
       <div class="card resource-card">
         <div>
-          <span class="resource-tag">${item.badge}</span>
+          <span class="resource-tag">${item.badge || ''}</span>
           <h3 style="font-size: 1.25rem; margin-bottom: 8px;">${item.name}</h3>
           <p style="font-size: 0.9375rem; color: var(--text-body); margin-bottom: 16px;">${item.desc}</p>
         </div>
@@ -344,7 +363,6 @@ document.addEventListener('DOMContentLoaded', () => {
     `).join('');
   }
 
-  // Initialize Davis County Church Feeds Reader (Anthony Lopez Update)
   initChurchFeedsReader();
 });
 
@@ -493,9 +511,9 @@ const churchFeedsData = {
     name: "Valley Camp (Fellowship & Retreat Center)",
     location: "Ogden Canyon / Eden, UT",
     feedType: "Retreat Schedule & Fellowship Announcements Feed",
-    feedUrl: "https://www.valleycamp.org/announcements.rss",
+    feedUrl: "https://www.valleycamputah.com/",
     alternativeNote: "Valley Camp Physical Bulletin Board & Retreat Coordinator Line",
-    website: "https://www.valleycamp.org",
+    website: "https://www.valleycamputah.com",
     badge: "Ogden Canyon • Camp & Retreat Grounds",
     items: [
       {
@@ -560,7 +578,7 @@ function initChurchFeedsReader() {
         </div>
         <p style="font-size: 0.875rem; color: var(--text-body); margin: 8px 0 12px; line-height: 1.5;">${item.summary}</p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <button type="button" class="btn btn-sm btn-accent" onclick="alert('Playing live sermon stream: ${item.title.replace(/'/g, "\\'")}');">
+          <button type="button" class="btn btn-sm btn-accent" onclick="window.notify?.info('Playing live sermon stream: ${item.title.replace(/'/g, "\\'")}');">
             ▶ Play Audio / Stream
           </button>
           <a href="${data.website}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-blue">

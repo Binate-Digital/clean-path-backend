@@ -275,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     paypalDirectBtn.addEventListener('click', (e) => {
       e.preventDefault();
       if (currentAmount < 5) {
-        alert('Please enter a minimum donation of $5.00.');
+        window.notify?.error('Please enter a minimum donation of $5.00.');
         return;
       }
       openPaypalCheckout();
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateSummary();
 
       if (currentAmount < 5) {
-        alert('Please enter a minimum donation of $5.00.');
+        window.notify?.error('Please enter a minimum donation of $5.00.');
         return;
       }
 
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
           const firstError = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Unable to process donation.');
-          alert(firstError);
+          window.notify?.error(firstError);
           return;
         }
 
@@ -328,6 +328,8 @@ document.addEventListener('DOMContentLoaded', () => {
           }));
         }
 
+        window.notify?.success(data.message || 'Donation recorded successfully.');
+
         if (activeGateway === 'paypal') {
           openPaypalCheckout();
           return;
@@ -335,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.location.href = data.redirect || '/testimonials4dc3?donation=success';
       } catch (err) {
-        alert('Network error. Please try again.');
+        window.notify?.error('Network error. Please try again.');
       } finally {
         if (btn) {
           btn.disabled = false;

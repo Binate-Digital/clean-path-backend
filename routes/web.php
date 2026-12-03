@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\Auth\PortalAuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\PageController;
@@ -24,7 +25,33 @@ Route::controller(PageController::class)->group(function () {
     Route::get('/testimonials4dc3', 'testimonials4dc3')->name('testimonials4dc3');
     Route::get('/privacy', 'privacy')->name('privacy');
     Route::get('/terms', 'terms')->name('terms');
-    Route::get('/portal-preview', 'portalPreview')->name('portal-preview');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [PortalAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [PortalAuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('login.store');
+
+    Route::get('/forgot-password', [PortalAuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [PortalAuthController::class, 'sendResetLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PortalAuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [PortalAuthController::class, 'resetPassword'])
+        ->middleware('throttle:5,1')
+        ->name('password.update');
+});
+
+Route::post('/logout', [PortalAuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/portal', [PageController::class, 'portalPreview'])->name('portal');
+    // Keep old demo URL working for bookmarks.
+    Route::get('/portal-preview', [PageController::class, 'portalPreview'])->name('portal-preview');
 });
 
 Route::post('/apply', [ApplicationController::class, 'store'])

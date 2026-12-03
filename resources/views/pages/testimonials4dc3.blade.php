@@ -154,6 +154,8 @@
     </div>
   </div>
 
-  <!-- Emergency Decision Modal -->
-<!-- Footer -->
 @endsection
+
+@push('scripts')
+  <script src="{{ asset('assets/js/donation-receipt.js') }}"></script>
+@endpush
