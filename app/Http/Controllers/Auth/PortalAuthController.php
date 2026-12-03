@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -31,19 +32,20 @@ class PortalAuthController extends Controller
             'remember' => 'nullable|boolean',
         ]);
 
-        $login = $credentials['email'];
+        $login = trim($credentials['email']);
         $password = $credentials['password'];
         $remember = (bool) ($credentials['remember'] ?? false);
 
         $user = User::query()
-            ->where('email', $login)
-            ->orWhere('username', $login)
+            ->where(function ($query) use ($login) {
+                $query->where('email', $login)
+                    ->orWhere('username', $login);
+            })
             ->first();
 
-        if (! $user || ! Auth::attempt(
-            ['email' => $user->email, 'password' => $password],
-            $remember
-        )) {
+        $passwordValid = $user && Hash::check($password, $user->getRawOriginal('password'));
+
+        if (! $passwordValid) {
             AuditLog::record('Auth', 'Failed portal login attempt for '.$login, $request, null, 'login', 'Failure');
 
             throw ValidationException::withMessages([
@@ -51,15 +53,13 @@ class PortalAuthController extends Controller
             ]);
         }
 
-        $user = $request->user();
-
         if (! $user->is_active) {
-            Auth::logout();
             throw ValidationException::withMessages([
                 'email' => 'This account has been deactivated.',
             ]);
         }
 
+        Auth::login($user, $remember);
         $request->session()->regenerate();
         $request->session()->put('auth_token_version', (int) $user->token_version);
 

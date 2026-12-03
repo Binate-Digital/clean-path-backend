@@ -62,7 +62,7 @@ class PortalUsersSeeder extends Seeder
                     'name' => $data['name'],
                     'full_name' => $data['full_name'],
                     'username' => $data['username'],
-                    'password' => 'ChangeMeNow!123',
+                    'password' => 'CleanPath123',
                     'role' => $data['role'],
                     'access_scope_label' => $data['access_scope_label'],
                     'is_active' => true,

@@ -50,7 +50,7 @@
         </form>
 
         <div style="margin-top: 20px; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.55;">
-          <strong>Demo logins</strong> (password for all: <code>ChangeMeNow!123</code>)
+          <strong>Demo logins</strong> (password for all: <code>CleanPath123</code>)
           <ul style="margin: 8px 0 0; padding-left: 18px;">
             <li>director@cleanpathways.com</li>
             <li>staff@cleanpathways.com</li>
