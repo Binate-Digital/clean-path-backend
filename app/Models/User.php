@@ -55,8 +55,13 @@ class User extends Authenticatable
         'is_active',
         'token_version',
         'mfa_enabled',
+        'mfa_method',
         'mfa_secret_enc',
         'last_login_at',
+        'safety_phase',
+        'curfew_time',
+        'enrollment_status',
+        'anonymized_at',
     ];
 
     /**
@@ -77,7 +82,27 @@ class User extends Authenticatable
             'mfa_enabled' => 'boolean',
             'token_version' => 'integer',
             'last_login_at' => 'datetime',
+            'safety_phase' => 'integer',
+            'anonymized_at' => 'datetime',
         ];
+    }
+
+    public static function curfewForPhase(int $phase): string
+    {
+        return match ($phase) {
+            1 => '20:30',
+            3 => '23:30',
+            default => '22:00',
+        };
+    }
+
+    public static function phaseLabel(int $phase): string
+    {
+        return match ($phase) {
+            1 => 'Phase 1: Intake & High Supervision',
+            3 => 'Phase 3: Senior Independence',
+            default => 'Phase 2: Reintegration Active',
+        };
     }
 
     public function hasRole(string $role): bool
@@ -118,6 +143,16 @@ class User extends Authenticatable
         return $this->hasRole(self::ROLE_STUDENT);
     }
 
+    public function isProbation(): bool
+    {
+        return $this->hasRole(self::ROLE_PROBATION);
+    }
+
+    public function isPartner(): bool
+    {
+        return $this->hasRole(self::ROLE_PARTNER);
+    }
+
     public function canManageSiteSettings(): bool
     {
         return $this->isDirector();
@@ -152,6 +187,13 @@ class User extends Authenticatable
             'isActive' => (bool) $this->is_active,
             'canManageSiteSettings' => $this->canManageSiteSettings(),
             'canViewClinical' => $this->canViewClinicalRecords(),
+            'mfaEnabled' => (bool) $this->mfa_enabled,
+            'mfaMethod' => $this->mfa_method,
+            'phoneOnFile' => filled($this->phone),
+            'safetyPhase' => (int) ($this->safety_phase ?: 2),
+            'curfewTime' => $this->curfew_time ?: self::curfewForPhase(2),
+            'phaseLabel' => self::phaseLabel((int) ($this->safety_phase ?: 2)),
+            'enrollmentStatus' => $this->enrollment_status ?: 'active',
             'lastLoginAt' => optional($this->last_login_at)->toIso8601String(),
         ];
     }

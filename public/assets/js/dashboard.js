@@ -36,7 +36,594 @@ document.addEventListener('DOMContentLoaded', () => {
   initAdminToggles();
   initBoardPortal();
   initOrgFinanceHub();
+  initPortalCoreApiWiring();
 });
+
+/* --------------------------------------------------------------------------
+   Module 4 — Portal Core API helpers (curriculum / docs / budget / board)
+   -------------------------------------------------------------------------- */
+function portalCsrf() {
+  return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+async function portalApi(url, options = {}) {
+  const headers = {
+    Accept: 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-TOKEN': portalCsrf(),
+    ...(options.headers || {}),
+  };
+  const res = await fetch(url, {
+    credentials: 'same-origin',
+    ...options,
+    headers,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data.message || (data.errors ? Object.values(data.errors)[0][0] : `Request failed (${res.status})`);
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function initPortalCoreApiWiring() {
+  if (!window.CP_PORTAL_USER) return;
+  loadPortalDocumentsFromApi();
+  loadPortalBudgetFromApi();
+  loadCurriculumProgressFromApi();
+  loadBoardResolutionFromApi();
+  loadMentorConsentStatusFromApi();
+  loadVendorsFromApi();
+  loadPurchaseProposalsFromApi();
+  loadMfaStatusChip();
+  loadHarmKeywordsFromApi();
+  loadFamilySupportFromApi();
+  loadEmploymentFromApi();
+  loadSafetyPhaseFromApi();
+  loadGeofenceDestinationsFromApi();
+  loadPartnerDocumentsFromApi();
+  loadBadgesFromApi();
+  loadOpsStatusChip();
+}
+
+async function loadOpsStatusChip() {
+  if (window.CP_PORTAL_USER?.role !== 'director') return;
+  try {
+    const json = await portalApi('/api/v1/admin/ops-status');
+    const data = json.data;
+    if (!data) return;
+
+    let chip = document.getElementById('opsStatusChip');
+    if (!chip) {
+      const host = document.querySelector('.portal-topbar')
+        || document.querySelector('.portal-header')
+        || document.getElementById('auditLogTableBody')?.closest('.card')
+        || document.querySelector('.portal-content-body');
+      if (!host) return;
+      chip = document.createElement('button');
+      chip.type = 'button';
+      chip.id = 'opsStatusChip';
+      chip.style.cssText = 'margin:8px;font-size:0.75rem;padding:4px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;';
+      host.prepend(chip);
+      chip.addEventListener('click', () => {
+        const lines = (data.checklist || []).map((c) => `${c.ready ? '✓' : '•'} ${c.label}: ${c.detail}`).join('\n');
+        window.notify?.info(`Ops readiness ${data.score}% (${data.readyCount}/${data.total})\n\n${lines}`);
+      });
+    }
+
+    const color = data.score >= 80 ? '#166534' : (data.score >= 50 ? '#a16207' : '#b91c1c');
+    chip.style.color = color;
+    chip.style.borderColor = color;
+    chip.textContent = `Ops ${data.score}% ready`;
+  } catch (_) {
+    // optional
+  }
+}
+
+async function loadPortalDocumentsFromApi() {
+  const tbody = document.getElementById('studentDocumentsTbody');
+  const countBadge = document.getElementById('uploadedDocCount');
+  if (!tbody) return;
+
+  try {
+    const json = await portalApi('/api/v1/portal/documents');
+    const docs = json.data || [];
+    if (!docs.length) return;
+
+    tbody.innerHTML = docs.map((doc) => `
+      <tr style="border-bottom: 1px solid #f1f5f9;">
+        <td style="padding: 12px 16px; font-weight: 600;">
+          <span style="margin-right: 8px;">📑</span> ${escapePortalHtml(doc.title)}
+          <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">${escapePortalHtml(doc.originalFilename || '')}</div>
+        </td>
+        <td style="padding: 12px 16px;"><span class="doc-pill-category">${escapePortalHtml(doc.category)}</span></td>
+        <td style="padding: 12px 16px; color: var(--text-muted);">${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString() : '—'}</td>
+        <td style="padding: 12px 16px;"><span class="status-badge-live badge-compliant">${escapePortalHtml(doc.status)}</span></td>
+        <td style="padding: 12px 16px; text-align: right;">
+          <a class="btn btn-sm btn-outline-blue" href="${doc.downloadUrl}" target="_blank" rel="noopener">Download</a>
+        </td>
+      </tr>
+    `).join('');
+    if (countBadge) countBadge.textContent = `${docs.length} Documents On File`;
+  } catch (_) {
+    // Keep demo rows if API unavailable.
+  }
+}
+
+async function loadPortalBudgetFromApi() {
+  try {
+    const json = await portalApi('/api/v1/portal/budget');
+    const data = json.data;
+    if (!data) return;
+
+    const map = {
+      budgetIncome: data.income,
+      budgetFee: data.programFee,
+      budgetCar: data.car,
+      budgetInsurance: data.insurance,
+      budgetChildSupport: data.childSupport,
+      budgetDebt: data.debt,
+      budgetMisc: data.misc,
+    };
+    Object.entries(map).forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el && value != null) el.value = value;
+    });
+    calculateBudget();
+  } catch (_) {
+    // Demo defaults remain.
+  }
+}
+
+async function savePortalBudgetToApi() {
+  if (!window.CP_PORTAL_USER) return;
+  try {
+    await portalApi('/api/v1/portal/budget', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        income: parseFloat(document.getElementById('budgetIncome')?.value) || 0,
+        program_fee: parseFloat(document.getElementById('budgetFee')?.value) || 0,
+        car: parseFloat(document.getElementById('budgetCar')?.value) || 0,
+        insurance: parseFloat(document.getElementById('budgetInsurance')?.value) || 0,
+        child_support: parseFloat(document.getElementById('budgetChildSupport')?.value) || 0,
+        debt: parseFloat(document.getElementById('budgetDebt')?.value) || 0,
+        misc: parseFloat(document.getElementById('budgetMisc')?.value) || 0,
+        custom_lines: (typeof customBudgetLines !== 'undefined' ? customBudgetLines : []).map((item) => ({
+          label: item.name,
+          amount: parseFloat(document.getElementById(item.id)?.value) || 0,
+        })),
+      }),
+    });
+    showPortalToast('💾 Budget saved to portal ledger.');
+  } catch (err) {
+    window.notify?.error(err.message || 'Unable to save budget.');
+  }
+}
+
+async function loadCurriculumProgressFromApi() {
+  try {
+    const json = await portalApi('/api/v1/portal/curriculum/progress');
+    window.CP_CURRICULUM_PROGRESS = json.data?.progress || [];
+    const completed = window.CP_CURRICULUM_PROGRESS.filter((p) => p.status === 'completed').length;
+    if (completed > 0) {
+      showPortalToast(`📘 Loaded ${completed} completed curriculum lesson(s) from server.`);
+    }
+  } catch (_) {
+    window.CP_CURRICULUM_PROGRESS = [];
+  }
+}
+
+function escapePortalHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function applyBoardResolutionUi(data) {
+  const userVoteStatus = document.getElementById('userVoteStatus');
+  const boardVotePendingBadge = document.getElementById('boardVotePendingBadge');
+  const boardTallyText = document.getElementById('boardTallyText');
+  const boardTallyBar = document.getElementById('boardTallyBar');
+  if (!data) return;
+
+  window.CP_ACTIVE_RESOLUTION = data;
+  const tally = data.tally || { yes: 0, no: 0, abstain: 0, total: 0 };
+
+  if (data.myVote && userVoteStatus) {
+    const labels = {
+      yes: '<span style="color: #166534; font-weight: 700;">✓ You Voted: YES (In Favor)</span>',
+      no: '<span style="color: #dc2626; font-weight: 700;">✕ You Voted: NO (Dissent)</span>',
+      abstain: '<span style="color: #4b5563; font-weight: 700;">⚪ You Voted: ABSTAIN</span>',
+    };
+    userVoteStatus.innerHTML = labels[data.myVote] || '';
+  }
+
+  if (boardVotePendingBadge) {
+    boardVotePendingBadge.textContent = data.myVote
+      ? `Ballot Recorded (${data.code})`
+      : `Open for Voting (${data.code})`;
+    boardVotePendingBadge.style.background = data.myVote ? '#dcfce7' : '#e0e7ff';
+    boardVotePendingBadge.style.color = data.myVote ? '#166534' : '#4338ca';
+  }
+
+  if (boardTallyText) {
+    boardTallyText.textContent = `${data.code}: ${tally.total} vote(s) — ${tally.yes} Yes, ${tally.no} No, ${tally.abstain} Abstain`;
+  }
+  if (boardTallyBar) {
+    const pct = Math.min(100, tally.total * 20);
+    boardTallyBar.style.width = `${pct}%`;
+  }
+}
+
+async function loadBoardResolutionFromApi() {
+  const role = window.CP_PORTAL_USER?.role;
+  if (!['board', 'director', 'staff'].includes(role)) return;
+  try {
+    const json = await portalApi('/api/v1/portal/board/resolutions/active');
+    if (json.data) applyBoardResolutionUi(json.data);
+  } catch (_) {
+    // keep demo UI
+  }
+}
+
+async function castBoardVote(vote) {
+  if (!window.CP_PORTAL_USER) return false;
+  try {
+    let resolution = window.CP_ACTIVE_RESOLUTION;
+    if (!resolution?.id) {
+      const active = await portalApi('/api/v1/portal/board/resolutions/active');
+      resolution = active.data;
+    }
+    if (!resolution?.id) {
+      window.notify?.warning('No open board resolution is available.');
+      return true;
+    }
+    const json = await portalApi(`/api/v1/portal/board/resolutions/${resolution.id}/vote`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vote }),
+    });
+    applyBoardResolutionUi(json.data);
+    showPortalToast(`🏛️ Ballot recorded: ${vote.toUpperCase()} on ${json.data.code}`);
+    return true;
+  } catch (err) {
+    window.notify?.error(err.message || 'Unable to record vote.');
+    return true;
+  }
+}
+
+async function loadMentorConsentStatusFromApi() {
+  const role = window.CP_PORTAL_USER?.role;
+  if (role !== 'mentor' && role !== 'staff' && role !== 'director') return;
+
+  try {
+    const json = await portalApi('/api/v1/portal/mentor/consent-status');
+    const data = json.data;
+    if (!data) return;
+
+    let banner = document.getElementById('mentorConsentStatusBanner');
+    if (!banner) {
+      const host = document.querySelector('.portal-content-body') || document.querySelector('.portal-container');
+      if (!host) return;
+      banner = document.createElement('div');
+      banner.id = 'mentorConsentStatusBanner';
+      banner.style.cssText = 'margin: 12px 16px 0; padding: 12px 14px; border-radius: 10px; border: 1px solid #c7d2fe; background: #eef2ff; font-size: 0.875rem; color: #312e81;';
+      host.prepend(banner);
+    }
+
+    const granted = data.students?.filter((s) => s.granted) || [];
+    const denied = data.students?.filter((s) => !s.granted) || [];
+    banner.innerHTML = `<strong>Mutual consent (curriculum):</strong> ${granted.length} granted / ${denied.length} not granted.
+      <div style="margin-top:6px;font-size:0.8125rem;">${granted.map((s) => escapePortalHtml(s.studentName)).join(', ') || 'None yet'}</div>`;
+  } catch (_) {
+    // optional UI
+  }
+}
+
+function vendorRowHtml(v) {
+  return `
+    <tr style="border-bottom: 1px solid var(--border-color);" data-vendor-id="${v.id}">
+      <td style="padding: 10px 14px;">
+        <div style="font-weight: 700; color: var(--color-primary);">${escapePortalHtml(v.name)}</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">${escapePortalHtml(v.ein || 'EIN: On File')}</div>
+      </td>
+      <td style="padding: 10px 14px;"><span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem;">${escapePortalHtml(v.category || 'General')}</span></td>
+      <td style="padding: 10px 14px; font-size: 0.78rem;">${escapePortalHtml(v.paymentTerms || 'Net 30')}</td>
+      <td style="padding: 10px 14px; font-weight: 700; color: var(--color-primary);">${escapePortalHtml(v.monthlySpendLabel || '—')}</td>
+      <td style="padding: 10px 14px;"><span class="status-badge-live badge-compliant" style="font-size: 0.7rem;">✓ ${escapePortalHtml(v.status || 'active')}</span></td>
+      <td style="padding: 10px 14px; text-align: right;">
+        <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;">Agreement</button>
+      </td>
+    </tr>`;
+}
+
+function proposalCardHtml(p) {
+  const amount = Number(p.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const statusLabel = p.status === 'approved' ? '✓ Approved' : (p.status === 'rejected' ? '✕ Rejected' : '✓ Pending Review');
+  return `
+    <div style="background:#f0fdf4;border:1px solid #a7f3d0;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;" data-proposal-id="${p.id}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <strong style="color:#065f46;">${escapePortalHtml(p.title)}</strong>
+          <div style="font-size:0.72rem;color:var(--text-muted);">Vendor: ${escapePortalHtml(p.vendorName || '—')} (${escapePortalHtml(p.fundingSource || 'Operating')})</div>
+        </div>
+        <strong style="color:#047857;font-size:0.95rem;">$${amount}</strong>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;font-style:italic;">"${escapePortalHtml(p.justification || '')}"</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span style="font-size:0.72rem;color:#047857;font-weight:600;">Status: ${escapePortalHtml(p.status)} (${escapePortalHtml(p.urgency || 'standard')})</span>
+        <span class="status-badge-live badge-compliant" style="font-size:0.7rem;">${statusLabel}</span>
+      </div>
+    </div>`;
+}
+
+async function loadVendorsFromApi() {
+  const role = window.CP_PORTAL_USER?.role;
+  if (!['director', 'staff', 'board'].includes(role)) return;
+  const tbody = document.getElementById('vendorDirectoryTbody');
+  if (!tbody) return;
+  try {
+    const json = await portalApi('/api/v1/portal/vendors');
+    const rows = json.data || [];
+    if (!rows.length) return;
+    tbody.innerHTML = rows.map(vendorRowHtml).join('');
+  } catch (_) {
+    // keep demo rows
+  }
+}
+
+async function loadPurchaseProposalsFromApi() {
+  const role = window.CP_PORTAL_USER?.role;
+  if (!['director', 'staff', 'board'].includes(role)) return;
+  const host = document.getElementById('purchaseProposalsContainer');
+  if (!host) return;
+  try {
+    const json = await portalApi('/api/v1/portal/purchase-proposals');
+    const rows = json.data || [];
+    if (!rows.length) return;
+    host.innerHTML = rows.map(proposalCardHtml).join('');
+  } catch (_) {
+    // keep demo cards
+  }
+}
+
+async function loadMfaStatusChip() {
+  try {
+    const json = await portalApi('/api/v1/auth/mfa');
+    const data = json.data;
+    let chip = document.getElementById('mfaStatusChip');
+    if (!chip) {
+      const host = document.querySelector('.portal-topbar') || document.querySelector('.portal-header') || document.querySelector('.portal-content-body');
+      if (!host) return;
+      chip = document.createElement('button');
+      chip.type = 'button';
+      chip.id = 'mfaStatusChip';
+      chip.style.cssText = 'margin-left:8px;font-size:0.75rem;padding:4px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;';
+      host.appendChild(chip);
+      chip.addEventListener('click', enrollMfaFromChip);
+    }
+    chip.textContent = data.enabled ? '🔐 MFA On' : '🔓 Enable MFA';
+    chip.dataset.enabled = data.enabled ? '1' : '0';
+  } catch (_) {
+    // optional
+  }
+}
+
+function employmentRowHtml(a) {
+  const status = a.status || 'Applied (Pending)';
+  let statusBadgeClass = 'badge-alert-soft';
+  if (status.includes('Offer') || status.includes('Accepted')) statusBadgeClass = 'badge-compliant';
+  return `
+    <tr style="border-bottom: 1px solid var(--border-color);" data-employment-id="${a.id}">
+      <td style="padding: 12px 16px; font-weight: 600;">${escapePortalHtml(a.employer)}</td>
+      <td style="padding: 12px 16px;">${escapePortalHtml(a.roleTitle || '')}</td>
+      <td style="padding: 12px 16px;">${escapePortalHtml(a.appliedOn || '')}</td>
+      <td style="padding: 12px 16px;"><span class="status-badge-live ${statusBadgeClass}">${escapePortalHtml(status)}</span></td>
+      <td style="padding: 12px 16px; color: var(--text-muted);">${escapePortalHtml(a.contactNotes || '')}</td>
+    </tr>`;
+}
+
+function familyCardHtml(c) {
+  const role = c.roleLabel || 'Family Support';
+  let roleIcon = '👨‍👩‍👦';
+  if (role.includes('Mother') || role.includes('Sister')) roleIcon = '👩';
+  else if (role.includes('Father') || role.includes('Brother')) roleIcon = '👨';
+  else if (role.includes('Mentor') || role.includes('Sponsor')) roleIcon = '🤝';
+  else if (role.includes('Counselor')) roleIcon = '🏥';
+  else if (role.includes('Probation')) roleIcon = '⚖️';
+
+  return `
+    <div class="card" style="background:#ffffff;border:1px solid var(--border-color);padding:20px;box-shadow:var(--shadow-sm);" data-family-id="${c.id}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1.4rem;">${roleIcon}</span>
+            <div>
+              <h4 style="margin:0;font-size:1.15rem;color:var(--color-primary);">${escapePortalHtml(c.fullName)}</h4>
+              <span style="font-size:0.8125rem;color:var(--text-muted);">${escapePortalHtml(role)} • Approved Support</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:0.875rem;color:var(--text-muted);margin-bottom:8px;">📞 ${escapePortalHtml(c.phone || '—')}</div>
+      <div style="font-size:0.8125rem;color:var(--text-muted);">${escapePortalHtml(c.scheduleNotes || '')}</div>
+      <div style="font-size:0.8125rem;color:var(--text-muted);margin-top:8px;">“${escapePortalHtml(c.notes || '')}”</div>
+    </div>`;
+}
+
+async function loadEmploymentFromApi() {
+  const tbody = document.getElementById('employmentTbody');
+  if (!tbody) return;
+  try {
+    const json = await portalApi('/api/v1/portal/employment');
+    const rows = json.data || [];
+    if (!rows.length) return;
+    tbody.innerHTML = rows.map(employmentRowHtml).join('');
+    const badge = document.getElementById('appsCountBadge');
+    if (badge) badge.textContent = `${rows.length} Applications Logged`;
+  } catch (_) {
+    // keep demo rows
+  }
+}
+
+async function loadFamilySupportFromApi() {
+  const container = document.getElementById('familySupportCardsContainer');
+  if (!container) return;
+  try {
+    const json = await portalApi('/api/v1/portal/family-support');
+    const rows = json.data || [];
+    if (!rows.length) return;
+    container.innerHTML = rows.map(familyCardHtml).join('');
+    const counter = document.getElementById('countFamilyMembers');
+    if (counter) counter.textContent = String(rows.length);
+  } catch (_) {
+    // keep demo cards
+  }
+}
+
+function geofenceItemHtml(d) {
+  return `
+    <div class="frequented-loc-item" data-destination-id="${d.id}">
+      <div>
+        <div style="font-weight: 700; font-size: 0.875rem;">📍 ${escapePortalHtml(d.name)}</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">${escapePortalHtml(d.category || 'General')} • ${escapePortalHtml(d.scheduleNotes || 'Approved Schedule')}</div>
+      </div>
+      <span class="status-badge-live badge-compliant">Authorized</span>
+    </div>`;
+}
+
+function applyPhaseUi(phase, label, curfew) {
+  const phaseBadge = document.getElementById('phaseStatusBadge');
+  const curfewStatusBox = document.getElementById('curfewStatusDisplay');
+  document.querySelectorAll('.phase-card').forEach((c) => {
+    c.classList.toggle('active', String(c.getAttribute('data-phase')) === String(phase));
+  });
+  if (phaseBadge) phaseBadge.textContent = label || `Phase ${phase}`;
+  if (curfewStatusBox && curfew) {
+    const map = {
+      '20:30': '🟢 GPS Active • Curfew: 8:30 PM (Continuous Tracking)',
+      '22:00': '🟢 GPS Active • Curfew: 10:00 PM (Standard Geofence)',
+      '23:30': '🟢 GPS Tapered • Curfew: 11:30 PM (Check-In Only)',
+    };
+    curfewStatusBox.innerHTML = map[curfew] || `🟢 GPS Active • Curfew: ${escapePortalHtml(curfew)}`;
+  }
+}
+
+async function loadSafetyPhaseFromApi() {
+  try {
+    const json = await portalApi('/api/v1/portal/safety/phase');
+    if (json.data) applyPhaseUi(json.data.safetyPhase, json.data.phaseLabel, json.data.curfewTime);
+  } catch (_) {
+    // demo defaults
+  }
+}
+
+async function loadGeofenceDestinationsFromApi() {
+  const list = document.getElementById('frequentedLocationsList');
+  if (!list) return;
+  try {
+    const json = await portalApi('/api/v1/portal/safety/destinations');
+    const rows = json.data || [];
+    if (!rows.length) return;
+    list.innerHTML = rows.map(geofenceItemHtml).join('');
+  } catch (_) {
+    // keep demo list
+  }
+}
+
+function partnerDocRowHtml(d) {
+  return `
+    <tr style="border-bottom: 1px solid #f1f5f9;" data-partner-doc-id="${d.id}">
+      <td style="padding: 12px 16px; font-weight: 600;">📋 ${escapePortalHtml(d.title)}.pdf</td>
+      <td style="padding: 12px 16px;">${escapePortalHtml(d.partnerLabel || 'Partner')}</td>
+      <td style="padding: 12px 16px; color: var(--text-muted);">${escapePortalHtml(d.createdAtLabel || 'Today')}</td>
+      <td style="padding: 12px 16px;"><span class="status-badge-live badge-compliant">${escapePortalHtml(d.status || 'transmitted')}</span></td>
+      <td style="padding: 12px 16px; text-align: right;">
+        <button type="button" class="btn btn-sm btn-outline-blue">Preview</button>
+      </td>
+    </tr>`;
+}
+
+async function loadPartnerDocumentsFromApi() {
+  const role = window.CP_PORTAL_USER?.role;
+  if (!['partner', 'director', 'staff'].includes(role)) return;
+  const tbody = document.getElementById('partnerDocsTbody');
+  if (!tbody) return;
+  try {
+    const json = await portalApi('/api/v1/portal/partner-documents');
+    const rows = json.data || [];
+    if (!rows.length) return;
+    tbody.innerHTML = rows.map(partnerDocRowHtml).join('');
+  } catch (_) {
+    // keep demo
+  }
+}
+
+async function loadBadgesFromApi() {
+  try {
+    const json = await portalApi('/api/v1/portal/badges');
+    const rows = json.data || [];
+    rows.forEach((b) => {
+      const btn = document.querySelector(`.badge-share-btn[data-badge-key="${b.badgeKey}"], .badge-share-btn[data-badge-name="${CSS.escape?.(b.badgeName) || b.badgeName}"]`);
+      if (!btn) return;
+      if (b.sharedToFeed) {
+        btn.classList.add('shared');
+        btn.textContent = '✓ Shared on Feed';
+      }
+    });
+  } catch (_) {
+    // optional
+  }
+}
+
+async function enrollMfaFromChip() {
+  const chip = document.getElementById('mfaStatusChip');
+  if (!chip) return;
+  if (chip.dataset.enabled === '1') {
+    if (!window.confirm('Disable MFA for this account?')) return;
+    try {
+      await portalApi('/api/v1/auth/mfa/disable', { method: 'POST' });
+      showPortalToast('MFA disabled.');
+      loadMfaStatusChip();
+    } catch (err) {
+      window.notify?.error(err.message || 'Unable to disable MFA.');
+    }
+    return;
+  }
+
+  try {
+    const method = window.prompt('MFA method: totp (authenticator) or sms', 'totp') || 'totp';
+    const enable = await portalApi('/api/v1/auth/mfa/enable', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ method: String(method).toLowerCase() === 'sms' ? 'sms' : 'totp' }),
+    });
+
+    let promptMsg = 'Enter the 6-digit MFA code.';
+    if (enable.data?.method === 'totp') {
+      promptMsg = `Authenticator setup\nSecret: ${enable.data.secret}\nURI: ${enable.data.otpauthUrl}`;
+      if (enable.data.devCode) promptMsg += `\nDev code: ${enable.data.devCode}`;
+      promptMsg += '\n\nEnter current 6-digit code:';
+    } else if (enable.data?.devCode) {
+      promptMsg = `SMS code (dev): ${enable.data.devCode}\nEnter code:`;
+    }
+
+    const code = window.prompt(promptMsg);
+    if (!code) return;
+    await portalApi('/api/v1/auth/mfa/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: String(code).trim() }),
+    });
+    showPortalToast('🔐 MFA enabled.');
+    loadMfaStatusChip();
+  } catch (err) {
+    window.notify?.error(err.message || 'MFA enrollment failed.');
+  }
+}
 
 /* --------------------------------------------------------------------------
    1. Role Switcher (Student vs Director vs Mentor vs Probation vs Clinical Partner)
@@ -359,18 +946,37 @@ function initCurriculumEditorModal() {
    -------------------------------------------------------------------------- */
 function initBadgesSystem() {
   const shareButtons = document.querySelectorAll('.badge-share-btn');
-  shareButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const badgeName = btn.getAttribute('data-badge-name') || "Achievement Badge";
+  shareButtons.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const badgeName = btn.getAttribute('data-badge-name') || 'Achievement Badge';
+      const badgeKey = btn.getAttribute('data-badge-key') || badgeName;
       const isShared = btn.classList.contains('shared');
+      const nextShared = !isShared;
 
-      if (!isShared) {
+      if (window.CP_PORTAL_USER) {
+        try {
+          await portalApi('/api/v1/portal/badges/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              badge_key: badgeKey,
+              badge_name: badgeName,
+              shared: nextShared,
+            }),
+          });
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to update badge share.');
+          return;
+        }
+      }
+
+      if (nextShared) {
         btn.classList.add('shared');
-        btn.textContent = "✓ Shared on Feed";
+        btn.textContent = '✓ Shared on Feed';
         showPortalToast(`🎉 Milestone Badge "${badgeName}" shared to Clean Pathways Resident Newsfeed!`);
       } else {
         btn.classList.remove('shared');
-        btn.textContent = "Share to Feed";
+        btn.textContent = 'Share to Feed';
         showPortalToast(`Removed "${badgeName}" from newsfeed.`);
       }
     });
@@ -414,15 +1020,42 @@ function initCertificateModal() {
   }
 
   if (downloadBtn) {
-    downloadBtn.addEventListener('click', () => {
-      showPortalToast("📥 Certificate downloaded as verified PDF (CP-GSNL-84920.pdf)");
+    downloadBtn.addEventListener('click', async () => {
+      if (window.CP_PORTAL_USER) {
+        try {
+          let json = await portalApi('/api/v1/portal/certificates');
+          if (!json.data) {
+            json = await portalApi('/api/v1/portal/certificates', { method: 'POST' });
+          }
+          if (json.data?.downloadUrl) {
+            window.open(json.data.downloadUrl, '_blank', 'noopener');
+            showPortalToast(`📥 Certificate ${json.data.certificateNo} ready.`);
+            return;
+          }
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to download certificate.');
+          return;
+        }
+      }
+      showPortalToast('📥 Certificate downloaded as verified PDF (CP-GSNL-84920.pdf)');
     });
   }
 
   if (sendAuthoritiesBtn) {
-    sendAuthoritiesBtn.addEventListener('click', () => {
-      window.notify?.info("Official Certificate transmitted to Davis County Probation & Case Records with cryptographic timestamp.");
-      showPortalToast("✓ Official verification copy routed to supervising authorities.");
+    sendAuthoritiesBtn.addEventListener('click', async () => {
+      if (window.CP_PORTAL_USER) {
+        try {
+          await portalApi('/api/v1/portal/certificates', { method: 'POST' });
+          window.notify?.info('Official certificate issued and logged for probation/case records.');
+          showPortalToast('✓ Official verification copy routed to supervising authorities.');
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to transmit certificate.');
+          return;
+        }
+      }
+      window.notify?.info('Official Certificate transmitted to Davis County Probation & Case Records with cryptographic timestamp.');
+      showPortalToast('✓ Official verification copy routed to supervising authorities.');
     });
   }
 }
@@ -434,8 +1067,14 @@ let customBudgetLines = [];
 
 function initBudgetCalculator() {
   const inputs = document.querySelectorAll('.budget-calc-input');
+  let saveTimer = null;
   inputs.forEach(input => {
-    input.addEventListener('input', calculateBudget);
+    input.addEventListener('input', () => {
+      calculateBudget();
+      if (!window.CP_PORTAL_USER) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(savePortalBudgetToApi, 900);
+    });
   });
 
   calculateBudget();
@@ -621,18 +1260,33 @@ function initExcelBudgetExport() {
   }
 
   if (btnInitiateAch) {
-    btnInitiateAch.addEventListener('click', () => {
-      const transferType = prompt("Select P2P ACH Transfer Destination:\n1. Load Allowance to Chime Debit Card ($125)\n2. Transmit Restitution to Davis County Court ($150)\n3. Allocate to Supervised Exit Savings Reserve ($200)\n\nEnter choice (1, 2, or 3):", "1");
+    btnInitiateAch.addEventListener('click', async () => {
+      const transferType = prompt('Select P2P ACH Transfer Destination:\n1. Load Allowance to Chime Debit Card ($125)\n2. Transmit Restitution to Davis County Court ($150)\n3. Allocate to Supervised Exit Savings Reserve ($200)\n\nEnter choice (1, 2, or 3):', '1');
       if (!transferType) return;
 
-      if (transferType === "1") {
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/transfers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ preset: String(transferType) }),
+          });
+          showPortalToast(`✓ ${json.data?.label || 'Transfer'} recorded on custodial ledger.`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to record transfer.');
+          return;
+        }
+      }
+
+      if (transferType === '1') {
         showPortalToast("✓ P2P ACH Transfer: $125.00 successfully loaded to John David's Chime Card (****4892)!");
-      } else if (transferType === "2") {
-        showPortalToast("✓ Judicial ACH Wire: $150.00 restitution transmitted to Davis County Justice Court (Receipt #CR-88220)!");
-      } else if (transferType === "3") {
-        showPortalToast("✓ Supervised Escrow: $200.00 allocated to Post-Graduation Housing Savings Reserve!");
+      } else if (transferType === '2') {
+        showPortalToast('✓ Judicial ACH Wire: $150.00 restitution transmitted to Davis County Justice Court (Receipt #CR-88220)!');
+      } else if (transferType === '3') {
+        showPortalToast('✓ Supervised Escrow: $200.00 allocated to Post-Graduation Housing Savings Reserve!');
       } else {
-        showPortalToast("✓ Transfer request recorded under Director Executive Director dual-signoff.");
+        showPortalToast('✓ Transfer request recorded under Director dual-signoff.');
       }
     });
   }
@@ -643,42 +1297,77 @@ function initExcelBudgetExport() {
    -------------------------------------------------------------------------- */
 let activeHarmKeywords = ['hopeless', 'give up', 'relapse', 'hurt myself', 'end it', 'escape', 'can\'t go on', 'overwhelmed'];
 
-function initDirectorHarmKeywordManager() {
+function renderHarmKeywordBadges() {
   const badgeList = document.getElementById('harmKeywordsBadgeList');
+  if (!badgeList) return;
+  badgeList.innerHTML = activeHarmKeywords.map((kw, idx) => `
+    <span class="harm-keyword-tag">
+      <span>⚠️ ${escapePortalHtml(kw)}</span>
+      <button type="button" data-idx="${idx}" data-term="${escapePortalHtml(kw)}" title="Remove Keyword">&times;</button>
+    </span>
+  `).join('');
+
+  badgeList.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const term = btn.getAttribute('data-term');
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      if (window.CP_PORTAL_USER) {
+        try {
+          await portalApi(`/api/v1/portal/journal/harm-keywords/${encodeURIComponent(term)}`, { method: 'DELETE' });
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to remove keyword.');
+          return;
+        }
+      }
+      activeHarmKeywords.splice(idx, 1);
+      renderHarmKeywordBadges();
+      showPortalToast(`Removed monitored indicator term "${term}".`);
+    });
+  });
+}
+
+async function loadHarmKeywordsFromApi() {
+  try {
+    const json = await portalApi('/api/v1/portal/journal/harm-keywords');
+    if (Array.isArray(json.data) && json.data.length) {
+      activeHarmKeywords = json.data;
+      renderHarmKeywordBadges();
+    }
+  } catch (_) {
+    // keep defaults
+  }
+}
+
+function initDirectorHarmKeywordManager() {
   const addBtn = document.getElementById('btnAddHarmKeyword');
   const input = document.getElementById('newHarmKeywordInput');
 
-  function renderKeywordBadges() {
-    if (!badgeList) return;
-    badgeList.innerHTML = activeHarmKeywords.map((kw, idx) => `
-      <span class="harm-keyword-tag">
-        <span>⚠️ ${kw}</span>
-        <button type="button" data-idx="${idx}" title="Remove Keyword">&times;</button>
-      </span>
-    `).join('');
-
-    badgeList.querySelectorAll('button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-idx'));
-        const removed = activeHarmKeywords.splice(idx, 1);
-        renderKeywordBadges();
-        showPortalToast(`Removed monitored indicator term "${removed}".`);
-      });
-    });
-  }
-
   if (addBtn && input) {
-    addBtn.addEventListener('click', () => {
+    addBtn.addEventListener('click', async () => {
       const term = input.value.trim().toLowerCase();
       if (!term || activeHarmKeywords.includes(term)) return;
+
+      if (window.CP_PORTAL_USER) {
+        try {
+          await portalApi('/api/v1/portal/journal/harm-keywords', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ term }),
+          });
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to add keyword.');
+          return;
+        }
+      }
+
       activeHarmKeywords.push(term);
       input.value = '';
-      renderKeywordBadges();
+      renderHarmKeywordBadges();
       showPortalToast(`✓ Added "${term}" to Director safety alert monitoring system.`);
     });
   }
 
-  renderKeywordBadges();
+  renderHarmKeywordBadges();
 }
 
 function initJournalingMode() {
@@ -710,23 +1399,78 @@ function initJournalingMode() {
     }
   });
 
+  const saveBtn = document.getElementById('btnSaveJournalReflection');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      const body = journalInput.value.trim();
+      if (!body) {
+        window.notify?.warning('Write a reflection before saving.');
+        return;
+      }
+      const mode = document.querySelector('input[name="journalMode"]:checked')?.value || 'free';
+
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/journal/entries', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ body, mode, course_key: 'gsnl-study-1', prayer_minutes: 3 }),
+          });
+          if (json.data?.harmFlagged && harmWarningBadge) {
+            harmWarningBadge.style.display = 'inline-flex';
+          }
+          journalInput.value = '';
+          showPortalToast(json.message || 'Reflection saved.');
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to save journal.');
+          return;
+        }
+      }
+
+      window.notify?.info('Reflection saved and prayer timer logged (3:00 min)!');
+    });
+  }
+
   // Course Journal Digest Summarizer (Executive Director Update)
   const btnRunDigest = document.getElementById('btnRunDigestSummarizer');
   const digestCourseSelect = document.getElementById('digestCourseSelect');
   const digestTimestampDisplay = document.getElementById('digestTimestampDisplay');
 
   if (btnRunDigest) {
-    btnRunDigest.addEventListener('click', () => {
-      const selectedCourse = digestCourseSelect?.options[digestCourseSelect.selectedIndex]?.text.split('(')[0].trim() || "Current Class";
+    btnRunDigest.addEventListener('click', async () => {
+      const selectedCourse = digestCourseSelect?.options[digestCourseSelect.selectedIndex]?.text.split('(')[0].trim() || 'Current Class';
+      const courseKey = digestCourseSelect?.value || 'gsnl-study-1';
       btnRunDigest.disabled = true;
-      btnRunDigest.innerHTML = "⏳ Synthesizing Entries & PDFs...";
+      btnRunDigest.innerHTML = '⏳ Synthesizing Entries & PDFs...';
+
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/journal/digests', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ course_key: courseKey, course_label: selectedCourse }),
+          });
+          if (digestTimestampDisplay) {
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            digestTimestampDisplay.innerHTML = `🔄 Digest Status: <strong style="color: #16a34a;">Synced Just Now @ ${timeStr}</strong> (${json.data?.entryCount || 0} Summaries Ready)`;
+          }
+          showPortalToast(`✓ Privacy-safe digest compiled for ${selectedCourse}.`);
+          window.notify?.info(json.data?.summary || 'Digest ready.');
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to generate digest.');
+        } finally {
+          btnRunDigest.disabled = false;
+          btnRunDigest.innerHTML = '⚡ Run Automated Class Digest';
+        }
+        return;
+      }
 
       setTimeout(() => {
         btnRunDigest.disabled = false;
-        btnRunDigest.innerHTML = "⚡ Run Automated Class Digest";
+        btnRunDigest.innerHTML = '⚡ Run Automated Class Digest';
         if (digestTimestampDisplay) {
-          const now = new Date();
-          const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           digestTimestampDisplay.innerHTML = `🔄 Digest Status: <strong style="color: #16a34a;">Synced Just Now @ ${timeStr}</strong> (3 Summaries Ready)`;
         }
         showPortalToast(`✓ Privacy-safe summary digest compiled for ${selectedCourse}!`);
@@ -752,32 +1496,39 @@ function initPartnerPortal() {
 
   if (!uploadBtn) return;
 
-  uploadBtn.addEventListener('click', () => {
-    const title = docTitleInput.value.trim() || "Clinical Monthly Assessment";
-    const partnerName = partnerSelect.options[partnerSelect.selectedIndex].text.split('(')[0].trim();
+  uploadBtn.addEventListener('click', async () => {
+    const title = docTitleInput.value.trim() || 'Clinical Monthly Assessment';
+    const partnerName = partnerSelect?.options[partnerSelect.selectedIndex]?.text.split('(')[0].trim() || 'Partner';
+
+    if (window.CP_PORTAL_USER) {
+      try {
+        const json = await portalApi('/api/v1/portal/partner-documents', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, partner_label: partnerName }),
+        });
+        if (tbody && json.data) {
+          tbody.insertAdjacentHTML('afterbegin', partnerDocRowHtml(json.data));
+        }
+        docTitleInput.value = '';
+        showPortalToast(`✓ Document "${title}" transmitted to Director.`);
+        return;
+      } catch (err) {
+        window.notify?.error(err.message || 'Unable to transmit partner document.');
+        return;
+      }
+    }
 
     if (tbody) {
-      const tr = document.createElement('tr');
-      tr.style.borderBottom = '1px solid #f1f5f9';
-      tr.style.backgroundColor = '#ecfdf5';
-      tr.innerHTML = `
-        <td style="padding: 12px 16px; font-weight: 600;">📋 ${title}.pdf</td>
-        <td style="padding: 12px 16px;">${partnerName}</td>
-        <td style="padding: 12px 16px; color: var(--text-muted);">Today</td>
-        <td style="padding: 12px 16px;"><span class="status-badge-live badge-compliant">Transmitted to Director</span></td>
-        <td style="padding: 12px 16px; text-align: right;">
-          <button type="button" class="btn btn-sm btn-outline-blue" onclick="window.notify?.info('Viewing Shared Partner Record.')">Preview</button>
-        </td>
-      `;
-      tbody.insertBefore(tr, tbody.firstChild);
-
-      setTimeout(() => {
-        tr.style.transition = 'background-color 1s ease';
-        tr.style.backgroundColor = 'transparent';
-      }, 1200);
-
+      tbody.insertAdjacentHTML('afterbegin', partnerDocRowHtml({
+        id: Date.now(),
+        title,
+        partnerLabel: partnerName,
+        createdAtLabel: 'Today',
+        status: 'Transmitted to Director',
+      }));
       docTitleInput.value = '';
-      showPortalToast(`✓ Document "${title}" transmitted to Clean Pathways Director Executive Director.`);
+      showPortalToast(`✓ Document "${title}" transmitted to Clean Pathways Director.`);
     }
   });
 }
@@ -797,24 +1548,39 @@ function initLocationAndPhaseTapering() {
   const locList = document.getElementById('frequentedLocationsList');
 
   // Phase Selection & Curfew Tapering
-  phaseCards.forEach(card => {
-    card.addEventListener('click', () => {
-      phaseCards.forEach(c => c.classList.remove('active'));
-      card.classList.add('active');
+  phaseCards.forEach((card) => {
+    card.addEventListener('click', async () => {
       const phase = card.getAttribute('data-phase');
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/safety/phase', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ safety_phase: parseInt(phase, 10) }),
+          });
+          applyPhaseUi(json.data.safetyPhase, json.data.phaseLabel, json.data.curfewTime);
+          showPortalToast(`Updated to ${json.data.phaseLabel}`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to update phase.');
+          return;
+        }
+      }
 
+      phaseCards.forEach((c) => c.classList.remove('active'));
+      card.classList.add('active');
       if (phase === '1') {
-        if (phaseBadge) phaseBadge.textContent = "Phase 1: Intake & High Supervision";
+        if (phaseBadge) phaseBadge.textContent = 'Phase 1: Intake & High Supervision';
         if (curfewStatusBox) curfewStatusBox.innerHTML = `🟢 GPS Active • Curfew: 8:30 PM (Continuous Tracking)`;
-        showPortalToast("Updated to Phase 1: High Accountability & Continuous Monitoring");
+        showPortalToast('Updated to Phase 1: High Accountability & Continuous Monitoring');
       } else if (phase === '2') {
-        if (phaseBadge) phaseBadge.textContent = "Phase 2: Reintegration Active";
+        if (phaseBadge) phaseBadge.textContent = 'Phase 2: Reintegration Active';
         if (curfewStatusBox) curfewStatusBox.innerHTML = `🟢 GPS Active • Curfew: 10:00 PM (Standard Geofence)`;
-        showPortalToast("Updated to Phase 2: Work & Reintegration Geofencing");
+        showPortalToast('Updated to Phase 2: Work & Reintegration Geofencing');
       } else if (phase === '3') {
-        if (phaseBadge) phaseBadge.textContent = "Phase 3: Senior Independence";
+        if (phaseBadge) phaseBadge.textContent = 'Phase 3: Senior Independence';
         if (curfewStatusBox) curfewStatusBox.innerHTML = `🟢 GPS Tapered • Curfew: 11:30 PM (Check-In Only)`;
-        showPortalToast("Updated to Phase 3: Tapered Monitoring & Expanded Independence");
+        showPortalToast('Updated to Phase 3: Tapered Monitoring & Expanded Independence');
       }
     });
   });
@@ -841,29 +1607,35 @@ function initLocationAndPhaseTapering() {
     });
 
     if (locForm) {
-      locForm.addEventListener('submit', (e) => {
+      locForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = document.getElementById('newLocNameInput')?.value || "Destination";
-        const cat = document.getElementById('newLocCategorySelect')?.value || "General";
-        const sched = document.getElementById('newLocScheduleInput')?.value || "Approved Schedule";
+        const name = document.getElementById('newLocNameInput')?.value || 'Destination';
+        const cat = document.getElementById('newLocCategorySelect')?.value || 'General';
+        const sched = document.getElementById('newLocScheduleInput')?.value || 'Approved Schedule';
+
+        if (window.CP_PORTAL_USER) {
+          try {
+            const json = await portalApi('/api/v1/portal/safety/destinations', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, category: cat, schedule_notes: sched }),
+            });
+            if (locList && json.data) {
+              locList.insertAdjacentHTML('afterbegin', geofenceItemHtml(json.data));
+            }
+            closeModal();
+            showPortalToast(`✓ Authorized destination "${name}" added to geofence list.`);
+            return;
+          } catch (err) {
+            window.notify?.error(err.message || 'Unable to save destination.');
+            return;
+          }
+        }
 
         if (locList) {
-          const item = document.createElement('div');
-          item.className = 'frequented-loc-item';
-          item.style.backgroundColor = '#f0fdf4';
-          item.innerHTML = `
-            <div>
-              <div style="font-weight: 700; font-size: 0.875rem;">📍 ${name}</div>
-              <div style="font-size: 0.75rem; color: var(--text-muted);">${cat} • ${sched}</div>
-            </div>
-            <span class="status-badge-live badge-compliant">Authorized</span>
-          `;
-          locList.insertBefore(item, locList.firstChild);
-
-          setTimeout(() => {
-            item.style.transition = 'background-color 1s ease';
-            item.style.backgroundColor = '#ffffff';
-          }, 1200);
+          locList.insertAdjacentHTML('afterbegin', geofenceItemHtml({
+            id: Date.now(), name, category: cat, scheduleNotes: sched,
+          }));
         }
 
         closeModal();
@@ -882,7 +1654,24 @@ function initCurfewSimulator() {
 
   if (!triggerCurfewAlertBtn || !curfewStatusBox) return;
 
-  triggerCurfewAlertBtn.addEventListener('click', () => {
+  triggerCurfewAlertBtn.addEventListener('click', async () => {
+    if (window.CP_PORTAL_USER) {
+      try {
+        const json = await portalApi('/api/v1/portal/alerts/dispatch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ alert_type: 'curfew_breach', severity: 'urgent' }),
+        });
+        curfewStatusBox.className = 'status-badge-live badge-alert-urgent';
+        curfewStatusBox.innerHTML = `⚠️ ALERT: Student Out Past Curfew — SMS ${escapePortalHtml(json.data?.deliveryStatus || 'logged')} (${escapePortalHtml(json.data?.smsDriver || 'log')})`;
+        showPortalToast(`🚨 Curfew alert #${json.data?.id || ''} dispatched.`);
+        return;
+      } catch (err) {
+        window.notify?.error(err.message || 'Unable to dispatch curfew alert.');
+        return;
+      }
+    }
+
     curfewStatusBox.className = 'status-badge-live badge-alert-urgent';
     curfewStatusBox.innerHTML = `⚠️ ALERT: Student Out Past Curfew — Case Manager & Director Notified via SMS`;
     showPortalToast("🚨 Simulated Curfew Violation: Urgent dispatch logged in Director safety console.");
@@ -1003,13 +1792,42 @@ function initDocumentUploadModal() {
   }
 
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('docTitleInput')?.value || "Coursework Assignment";
       const category = document.getElementById('docCategorySelect')?.value || "Homework";
+      const file = fileInput?.files?.[0];
+
+      if (window.CP_PORTAL_USER) {
+        if (!file) {
+          window.notify?.error('Please choose a file to upload.');
+          return;
+        }
+        if (progressContainer) progressContainer.style.display = 'block';
+        if (progressBar) progressBar.style.width = '40%';
+        if (progressPercent) progressPercent.textContent = '40%';
+
+        try {
+          const body = new FormData();
+          body.append('title', title);
+          body.append('category', category);
+          body.append('file', file);
+          await portalApi('/api/v1/portal/documents', { method: 'POST', body });
+          if (progressBar) progressBar.style.width = '100%';
+          if (progressPercent) progressPercent.textContent = '100%';
+          await loadPortalDocumentsFromApi();
+          closeModal();
+          showPortalToast(`✓ Document "${title}" uploaded to secure portal storage.`);
+        } catch (err) {
+          window.notify?.error(err.message || 'Upload failed.');
+          if (progressContainer) progressContainer.style.display = 'none';
+        }
+        return;
+      }
+
       const fileName = selectedFileName?.textContent && selectedFileInfo.style.display !== 'none'
         ? selectedFileName.textContent
-        : `${title.toLowerCase().replace(/[^a-z0-9]/g, '_')}.pdf`;
+        : `${title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.pdf`;
 
       if (progressContainer) progressContainer.style.display = 'block';
 
@@ -1150,41 +1968,45 @@ function initLogApplicationModal() {
   });
 
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const employer = document.getElementById('appEmployerInput')?.value || "Employer";
-      const role = document.getElementById('appRoleInput')?.value || "Position";
-      const date = document.getElementById('appDateInput')?.value || "Today";
-      const status = document.getElementById('appStatusSelect')?.value || "Applied (Pending)";
-      const contact = document.getElementById('appContactInput')?.value || "Application submitted online";
+      const employer = document.getElementById('appEmployerInput')?.value || 'Employer';
+      const role = document.getElementById('appRoleInput')?.value || 'Position';
+      const date = document.getElementById('appDateInput')?.value || new Date().toISOString().split('T')[0];
+      const status = document.getElementById('appStatusSelect')?.value || 'Applied (Pending)';
+      const contact = document.getElementById('appContactInput')?.value || 'Application submitted online';
 
-      let statusBadgeClass = "badge-alert-soft";
-      if (status.includes("Offer") || status.includes("Accepted")) {
-        statusBadgeClass = "badge-compliant";
-      } else if (status.includes("Interview")) {
-        statusBadgeClass = "badge-alert-soft";
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/employment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              employer,
+              role_title: role,
+              applied_on: date,
+              status,
+              contact_notes: contact,
+            }),
+          });
+          if (tbody && json.data) {
+            tbody.insertAdjacentHTML('afterbegin', employmentRowHtml(json.data));
+            if (appCountBadge) appCountBadge.textContent = `${tbody.querySelectorAll('tr').length} Applications Logged`;
+          }
+          closeModal();
+          showPortalToast(`✓ Application for "${employer}" logged.`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to log application.');
+          return;
+        }
       }
 
       if (tbody) {
-        const tr = document.createElement('tr');
-        tr.style.borderBottom = '1px solid var(--border-color)';
-        tr.style.backgroundColor = '#ecfdf5';
-        tr.innerHTML = `
-          <td style="padding: 12px 16px; font-weight: 600;">${employer}</td>
-          <td style="padding: 12px 16px;">${role}</td>
-          <td style="padding: 12px 16px;">${date}</td>
-          <td style="padding: 12px 16px;"><span class="status-badge-live ${statusBadgeClass}">${status}</span></td>
-          <td style="padding: 12px 16px; color: var(--text-muted);">${contact}</td>
-        `;
-        tbody.insertBefore(tr, tbody.firstChild);
-
-        setTimeout(() => {
-          tr.style.transition = 'background-color 1s ease';
-          tr.style.backgroundColor = 'transparent';
-        }, 1200);
-
-        const currentCount = tbody.querySelectorAll('tr').length;
-        if (appCountBadge) appCountBadge.textContent = `${currentCount} Applications Logged`;
+        tbody.insertAdjacentHTML('afterbegin', employmentRowHtml({
+          id: Date.now(), employer, roleTitle: role, appliedOn: date, status, contactNotes: contact,
+        }));
+        if (appCountBadge) appCountBadge.textContent = `${tbody.querySelectorAll('tr').length} Applications Logged`;
       }
 
       closeModal();
@@ -1293,16 +2115,16 @@ function initCourseworkBulkManager() {
 
   // Execute Bulk Assignment
   if (btnExecuteBulkAssign) {
-    btnExecuteBulkAssign.addEventListener('click', () => {
+    btnExecuteBulkAssign.addEventListener('click', async () => {
       const checkedRows = Array.from(document.querySelectorAll('.student-row-check:checked'));
       if (checkedRows.length === 0) {
-        showPortalToast("⚠️ Please select at least one student from the roster using the checkboxes.");
+        showPortalToast('⚠️ Please select at least one student from the roster using the checkboxes.');
         return;
       }
 
-      const courseTitle = bulkCourseSelect ? bulkCourseSelect.value : "Study Module";
-      const rawDate = bulkDueDateInput ? bulkDueDateInput.value : "";
-      let formattedDate = "Upcoming";
+      const courseTitle = bulkCourseSelect ? bulkCourseSelect.value : 'Study Module';
+      const rawDate = bulkDueDateInput ? bulkDueDateInput.value : '';
+      let formattedDate = 'Upcoming';
       if (rawDate) {
         const parts = rawDate.split('-');
         if (parts.length === 3) {
@@ -1311,7 +2133,24 @@ function initCourseworkBulkManager() {
         }
       }
 
-      checkedRows.forEach(chk => {
+      if (window.CP_PORTAL_USER) {
+        try {
+          await portalApi('/api/v1/portal/coursework/bulk-assign', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              course_title: courseTitle,
+              due_on: rawDate || null,
+              assign_all_students: checkedRows.length >= document.querySelectorAll('.student-row-check').length,
+            }),
+          });
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to bulk-assign coursework.');
+          return;
+        }
+      }
+
+      checkedRows.forEach((chk) => {
         const tr = chk.closest('tr');
         if (tr) {
           const titleEl = tr.querySelector('.student-course-title');
@@ -1322,14 +2161,13 @@ function initCourseworkBulkManager() {
           if (titleEl) titleEl.textContent = courseTitle;
           if (dueEl) {
             dueEl.textContent = `Due: ${formattedDate}`;
-            dueEl.className = "student-due-badge status-badge-live badge-compliant";
+            dueEl.className = 'student-due-badge status-badge-live badge-compliant';
           }
           if (barEl && pctEl) {
             barEl.style.width = '15%';
             pctEl.textContent = '15%';
           }
 
-          // Visual flash animation
           tr.style.transition = 'background-color 0.4s ease';
           tr.style.backgroundColor = '#bbf7d0';
           setTimeout(() => {
@@ -1805,74 +2643,7 @@ function initUserPermissionsManager() {
    16. Security, Compliance & Audit Log Hub (Executive Director Security Architecture)
    -------------------------------------------------------------------------- */
 function initSecurityComplianceHub() {
-  const auditLogs = [
-    {
-      time: "Today at 09:42 AM",
-      actor: "Executive Director",
-      role: "Director",
-      action: "Updated GSNL Study 3 Memory Verse due-dates for Cohort A",
-      resource: "Curriculum Module #3",
-      ip: "192.168.1.12 (Internal Secure)",
-      category: "Coursework",
-      status: "Verified & Signed",
-      statusColor: "#16a34a"
-    },
-    {
-      time: "Today at 09:15 AM",
-      actor: "Mobile Sync Worker",
-      role: "System API",
-      action: "Completed bi-directional sync (4 resident check-ins received)",
-      resource: "POST /api/v1/sync/resident-checkin",
-      ip: "52.88.14.22 (AWS Gateway)",
-      category: "Sync",
-      status: "200 OK • Encrypted",
-      statusColor: "#0284c7"
-    },
-    {
-      time: "Today at 08:30 AM",
-      actor: "Dr. Michael Peterson",
-      role: "Clinician",
-      action: "Uploaded 30-day psychological assessment compliance document",
-      resource: "Resident #092 (Marcus Vance)",
-      ip: "174.204.11.89 (Davis Behavioral)",
-      category: "Clinical",
-      status: "Encrypted AES-256",
-      statusColor: "#16a34a"
-    },
-    {
-      time: "Yesterday at 10:14 PM",
-      actor: "Security Gateway",
-      role: "Rate Limiter",
-      action: "Automated rate limiting engaged after 3 failed password attempts",
-      resource: "AUTH /api/v1/login",
-      ip: "198.51.100.44 (External)",
-      category: "Auth",
-      status: "Rate-Limited (15m Lock)",
-      statusColor: "#dc2626"
-    },
-    {
-      time: "Yesterday at 04:20 PM",
-      actor: "Executive Director",
-      role: "Director",
-      action: "Approved mutual consent agreement for mentor David Reynolds",
-      resource: "Student Privacy Record #092",
-      ip: "192.168.1.12 (Internal Secure)",
-      category: "Permissions",
-      status: "Mutual Consent Signed",
-      statusColor: "#16a34a"
-    },
-    {
-      time: "Oct 19, 2026 at 02:11 PM",
-      actor: "Sarah Jenkins, MSW",
-      role: "Case Manager",
-      action: "Logged 14-panel negative UA drug screen result with Davis County",
-      resource: "UA Test #UA-8902",
-      ip: "192.168.1.18 (Clean Pathways)",
-      category: "Clinical",
-      status: "Verified & Transmitted",
-      statusColor: "#16a34a"
-    }
-  ];
+  let auditLogs = [];
 
   const tableBody = document.getElementById('auditLogTableBody');
   const searchInput = document.getElementById('auditSearchInput');
@@ -1888,12 +2659,12 @@ function initSecurityComplianceHub() {
     const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
     const filter = filterSelect ? filterSelect.value : 'all';
 
-    const filtered = auditLogs.filter(item => {
-      const matchQuery = !query || 
-        item.actor.toLowerCase().includes(query) ||
-        item.action.toLowerCase().includes(query) ||
-        item.resource.toLowerCase().includes(query) ||
-        item.ip.toLowerCase().includes(query);
+    const filtered = auditLogs.filter((item) => {
+      const matchQuery = !query
+        || item.actor.toLowerCase().includes(query)
+        || item.action.toLowerCase().includes(query)
+        || item.resource.toLowerCase().includes(query)
+        || item.ip.toLowerCase().includes(query);
       const matchFilter = (filter === 'all') || (item.category === filter);
       return matchQuery && matchFilter;
     });
@@ -1908,124 +2679,143 @@ function initSecurityComplianceHub() {
       return;
     }
 
-    tableBody.innerHTML = filtered.map(item => `
+    tableBody.innerHTML = filtered.map((item) => `
       <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
-        <td style="padding: 10px 14px; color: var(--text-muted); font-size: 0.75rem;">${item.time}</td>
-        <td style="padding: 10px 14px; font-weight: 700; color: var(--color-primary);">${item.actor}</td>
+        <td style="padding: 10px 14px; color: var(--text-muted); font-size: 0.75rem;">${escapePortalHtml(item.time)}</td>
+        <td style="padding: 10px 14px; font-weight: 700; color: var(--color-primary);">${escapePortalHtml(item.actor)}</td>
         <td style="padding: 10px 14px;">
-          <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">${item.role}</span>
+          <span style="background: #eef2ff; color: #4338ca; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">${escapePortalHtml(item.role)}</span>
         </td>
-        <td style="padding: 10px 14px; color: var(--text-body);">${item.action}</td>
-        <td style="padding: 10px 14px;"><code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem;">${item.resource}</code></td>
-        <td style="padding: 10px 14px; color: var(--text-muted); font-size: 0.75rem;">${item.ip}</td>
+        <td style="padding: 10px 14px; color: var(--text-body);">${escapePortalHtml(item.action)}</td>
+        <td style="padding: 10px 14px;"><code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem;">${escapePortalHtml(item.resource)}</code></td>
+        <td style="padding: 10px 14px; color: var(--text-muted); font-size: 0.75rem;">${escapePortalHtml(item.ip)}</td>
         <td style="padding: 10px 14px; text-align: right;">
-          <span style="display: inline-block; background: ${item.statusColor}18; color: ${item.statusColor}; font-weight: 700; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px;">
-            ${item.status}
+          <span style="display: inline-block; background: ${item.statusColor || '#16a34a'}18; color: ${item.statusColor || '#16a34a'}; font-weight: 700; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px;">
+            ${escapePortalHtml(item.status)}
           </span>
         </td>
       </tr>
     `).join('');
   }
 
-  // Initial render
-  renderAuditLogs();
+  async function loadAuditLogsFromApi() {
+    if (!window.CP_PORTAL_USER) {
+      renderAuditLogs();
+      return;
+    }
+    try {
+      const params = new URLSearchParams();
+      if (searchInput?.value) params.set('q', searchInput.value.trim());
+      if (filterSelect?.value && filterSelect.value !== 'all') params.set('category', filterSelect.value);
+      const qs = params.toString() ? `?${params}` : '';
+      const json = await portalApi(`/api/v1/portal/audit-logs${qs}`);
+      auditLogs = json.data || [];
+      renderAuditLogs();
+    } catch (_) {
+      renderAuditLogs();
+    }
+  }
 
-  // Search & Filter Listeners
-  if (searchInput) searchInput.addEventListener('input', renderAuditLogs);
-  if (filterSelect) filterSelect.addEventListener('change', renderAuditLogs);
+  loadAuditLogsFromApi();
 
-  // Export to CSV
+  if (searchInput) searchInput.addEventListener('input', () => loadAuditLogsFromApi());
+  if (filterSelect) filterSelect.addEventListener('change', () => loadAuditLogsFromApi());
+
   if (btnExportCsv) {
     btnExportCsv.addEventListener('click', () => {
-      let csvContent = "data:text/csv;charset=utf-8,";
-      csvContent += "Timestamp,Actor,Role,Action,Resource,IP Address,Status\n";
-      auditLogs.forEach(row => {
-        csvContent += `"${row.time}","${row.actor}","${row.role}","${row.action.replace(/"/g, '""')}","${row.resource}","${row.ip}","${row.status}"\n`;
+      let csvContent = 'data:text/csv;charset=utf-8,';
+      csvContent += 'Timestamp,Actor,Role,Action,Resource,IP Address,Status\n';
+      auditLogs.forEach((row) => {
+        csvContent += `"${row.time}","${row.actor}","${row.role}","${String(row.action).replace(/"/g, '""')}","${row.resource}","${row.ip}","${row.status}"\n`;
       });
       const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `Clean_Pathways_Security_Audit_Log_${new Date().toISOString().slice(0, 10)}.csv`);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Clean_Pathways_Security_Audit_Log_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showPortalToast("📥 Security audit log exported to CSV successfully!");
+      showPortalToast('📥 Security audit log exported to CSV successfully!');
     });
   }
 
-  // Run 2-Way Mobile App Sync
   if (btnRunSync) {
-    btnRunSync.addEventListener('click', () => {
+    btnRunSync.addEventListener('click', async () => {
       btnRunSync.disabled = true;
       btnRunSync.innerHTML = `<span>⏳</span> Syncing TLS 1.3...`;
-      showPortalToast("🔄 Connecting to Clean Pathways mobile app endpoint via TLS 1.3 Bearer API...");
+      showPortalToast('🔄 Connecting to Clean Pathways mobile app endpoint...');
+
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/sync/bi-directional', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+          });
+          const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const lastSyncLabel = document.getElementById('appLastSyncTimestamp');
+          if (lastSyncLabel) lastSyncLabel.textContent = `Last 2-way sync: Just now (${timestamp})`;
+          await loadAuditLogsFromApi();
+          showPortalToast(`✓ Sync complete — ${json.data?.acceptedCheckins || 0} check-in(s).`);
+        } catch (err) {
+          window.notify?.error(err.message || 'Sync failed.');
+        } finally {
+          btnRunSync.disabled = false;
+          btnRunSync.innerHTML = `<span>🔄</span> Run 2-Way App Sync`;
+        }
+        return;
+      }
 
       setTimeout(() => {
         const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const lastSyncLabel = document.getElementById('appLastSyncTimestamp');
         if (lastSyncLabel) lastSyncLabel.textContent = `Last 2-way sync: Just now (${timestamp})`;
-
-        auditLogs.unshift({
-          time: `Today at ${timestamp}`,
-          actor: "Executive Director",
-          role: "Director",
-          action: "Executed manual 2-way mobile synchronization with app database",
-          resource: "POST /api/v1/sync/full-refresh",
-          ip: "192.168.1.12 (Internal Secure)",
-          category: "Sync",
-          status: "200 OK • Synchronized",
-          statusColor: "#0284c7"
-        });
-        renderAuditLogs();
-
         btnRunSync.disabled = false;
         btnRunSync.innerHTML = `<span>🔄</span> Run 2-Way App Sync`;
-        showPortalToast("✓ 2-Way App Synchronization Complete! All resident data, notes, and curriculum updated.");
+        showPortalToast('✓ 2-Way App Synchronization Complete!');
       }, 1400);
     });
   }
 
-  // Staff Offboarding
   if (offboardForm) {
-    offboardForm.addEventListener('submit', (e) => {
+    offboardForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const userSelect = document.getElementById('offboardUserSelect');
       const reasonSelect = document.getElementById('offboardReasonSelect');
       const targetUser = userSelect.value;
       const reason = reasonSelect.value;
-
       if (!targetUser) return;
+      if (!confirm(`Are you sure you want to immediately revoke all portal access for: ${targetUser}?`)) return;
 
-      if (!confirm(`Are you sure you want to immediately revoke all portal access and invalidate active session tokens for: ${targetUser}?`)) {
-        return;
+      if (window.CP_PORTAL_USER) {
+        try {
+          await portalApi('/api/v1/portal/privacy/revoke-access', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email_or_label: targetUser, reason }),
+          });
+          const opt = userSelect.querySelector(`option[value="${targetUser}"]`);
+          if (opt) opt.remove();
+          userSelect.value = '';
+          await loadAuditLogsFromApi();
+          showPortalToast(`⛔ Access terminated for "${targetUser}".`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to revoke access.');
+          return;
+        }
       }
 
-      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      auditLogs.unshift({
-        time: `Today at ${timestamp}`,
-        actor: "Executive Director",
-        role: "Director",
-        action: `Revoked all portal sessions & API access for: ${targetUser} (${reason})`,
-        resource: "AUTH /api/v1/sessions/revoke",
-        ip: "192.168.1.12 (Internal Secure)",
-        category: "Permissions",
-        status: "Revoked & Terminated",
-        statusColor: "#dc2626"
-      });
-      renderAuditLogs();
-
-      // Remove from select options
       const opt = userSelect.querySelector(`option[value="${targetUser}"]`);
       if (opt) opt.remove();
       userSelect.value = '';
-
-      showPortalToast(`⛔ Access terminated for "${targetUser}". All active JWT bearer tokens invalidated!`);
+      showPortalToast(`⛔ Access terminated for "${targetUser}".`);
     });
   }
 
   // Resident Record Purge (Right to be Forgotten)
   if (purgeForm) {
-    purgeForm.addEventListener('submit', (e) => {
+    purgeForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const purgeSelect = document.getElementById('purgeResidentSelect');
       const targetRecord = purgeSelect.value;
@@ -2035,17 +2825,35 @@ function initSecurityComplianceHub() {
         return;
       }
 
+      if (window.CP_PORTAL_USER) {
+        try {
+          await portalApi('/api/v1/portal/privacy/anonymize', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email_or_label: targetRecord }),
+          });
+          await loadAuditLogsFromApi();
+          showPortalToast(`✓ Anonymized PII for ${targetRecord}.`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to anonymize record.');
+          return;
+        }
+      }
+
+      await loadAuditLogsFromApi();
+      // fallback demo path continues below for non-API mode
       const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       auditLogs.unshift({
         time: `Today at ${timestamp}`,
-        actor: "Executive Director",
-        role: "Director",
+        actor: 'Executive Director',
+        role: 'Director',
         action: `Anonymized PII for discharged resident: ${targetRecord} per Right to be Forgotten`,
-        resource: "DB /residents/anonymize",
-        ip: "192.168.1.12 (Internal Secure)",
-        category: "Privacy",
-        status: "PII Purged",
-        statusColor: "#9333ea"
+        resource: 'DB /residents/anonymize',
+        ip: '192.168.1.12 (Internal Secure)',
+        category: 'Privacy',
+        status: 'PII Purged',
+        statusColor: '#9333ea',
       });
       renderAuditLogs();
 
@@ -2117,80 +2925,59 @@ function initFamilySupportManager() {
   });
 
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const firstName = document.getElementById('supportFirstNameInput')?.value.trim() || "Support";
-      const lastName = document.getElementById('supportLastNameInput')?.value.trim() || "Contact";
-      const role = document.getElementById('supportRoleSelect')?.value || "Family Support";
-      const dob = document.getElementById('supportDobInput')?.value || "1985-05-10";
-      const phone = document.getElementById('supportPhoneInput')?.value.trim() || "(801) 555-0100";
-      const schedule = document.getElementById('supportScheduleInput')?.value.trim() || "Weekend Family Passes";
-      const notes = document.getElementById('supportNotesInput')?.value.trim() || "Approved family encouragement.";
-      const nextAppt = document.getElementById('supportNextApptInput')?.value || "";
-      const purpose = document.getElementById('supportNextApptPurposeInput')?.value.trim() || "Family Visitation";
-
+      const firstName = document.getElementById('supportFirstNameInput')?.value.trim() || 'Support';
+      const lastName = document.getElementById('supportLastNameInput')?.value.trim() || 'Contact';
+      const role = document.getElementById('supportRoleSelect')?.value || 'Family Support';
+      const dob = document.getElementById('supportDobInput')?.value || null;
+      const phone = document.getElementById('supportPhoneInput')?.value.trim() || '(801) 555-0100';
+      const schedule = document.getElementById('supportScheduleInput')?.value.trim() || 'Weekend Family Passes';
+      const notes = document.getElementById('supportNotesInput')?.value.trim() || 'Approved family encouragement.';
+      const nextAppt = document.getElementById('supportNextApptInput')?.value || null;
+      const purpose = document.getElementById('supportNextApptPurposeInput')?.value.trim() || 'Family Visitation';
       const fullName = `${firstName} ${lastName}`;
 
-      let roleIcon = "👨‍👩‍👦";
-      if (role.includes('Mother') || role.includes('Sister')) roleIcon = "👩";
-      else if (role.includes('Father') || role.includes('Brother')) roleIcon = "👨";
-      else if (role.includes('Mentor') || role.includes('Sponsor')) roleIcon = "🤝";
-      else if (role.includes('Counselor')) roleIcon = "🏥";
-      else if (role.includes('Probation')) roleIcon = "⚖️";
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/family-support', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              first_name: firstName,
+              last_name: lastName,
+              role_label: role,
+              date_of_birth: dob || null,
+              phone,
+              schedule_notes: schedule,
+              notes,
+              next_appointment_at: nextAppt ? String(nextAppt).slice(0, 10) : null,
+              next_appointment_purpose: purpose,
+            }),
+          });
+          if (container && json.data) {
+            container.insertAdjacentHTML('afterbegin', familyCardHtml(json.data));
+            if (counter) counter.textContent = String(container.querySelectorAll('[data-family-id]').length);
+          }
+          closeModal();
+          showPortalToast(`✓ Added ${fullName} (${role}) to support network.`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to save support contact.');
+          return;
+        }
+      }
 
       if (container) {
-        const card = document.createElement('div');
-        card.className = "card";
-        card.style.background = "#ffffff";
-        card.style.border = "1px solid var(--border-color)";
-        card.style.padding = "20px";
-        card.style.boxShadow = "var(--shadow-sm)";
-        card.style.backgroundColor = "#ecfdf5";
-
-        card.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 1.4rem;">${roleIcon}</span>
-                <div>
-                  <h4 style="margin: 0; font-size: 1.15rem; color: var(--color-primary);">${fullName}</h4>
-                  <span style="font-size: 0.8125rem; color: var(--text-muted);">${role} • Approved Support</span>
-                </div>
-              </div>
-            </div>
-            <span class="status-badge-live badge-compliant" style="font-size: 0.72rem;">✓ Registered</span>
-          </div>
-
-          <div style="background: #f8fafc; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 12px; font-size: 0.8125rem;">
-            <div>🎂 <strong>Birthday:</strong> ${dob}</div>
-            <div>🕒 <strong>Approved Schedule:</strong> ${schedule}</div>
-            <div>📅 <strong>Next Appointment:</strong> ${nextAppt ? nextAppt.replace('T', ' ') : 'Upcoming'} (${purpose})</div>
-          </div>
-
-          <div style="font-size: 0.8125rem; color: var(--text-body); margin-bottom: 12px; line-height: 1.45;">
-            <strong>Notes / Support Messages:</strong><br>
-            <span style="color: var(--text-muted);">“${notes}”</span>
-          </div>
-
-          <div style="border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 0.75rem; color: var(--text-muted);">Contact: ${phone}</span>
-            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.75rem; padding: 2px 8px;" onclick="window.notify?.info('Viewing message log with ${fullName.replace(/'/g, "\\'")}.');">
-              💬 Log Message / Call
-            </button>
-          </div>
-        `;
-
-        container.insertBefore(card, container.firstChild);
-
-        setTimeout(() => {
-          card.style.transition = 'background-color 1s ease';
-          card.style.backgroundColor = '#ffffff';
-        }, 1200);
-
-        if (counter) {
-          const currentCount = parseInt(counter.textContent, 10) || 4;
-          counter.textContent = `${currentCount + 1} Contacts`;
-        }
+        container.insertAdjacentHTML('afterbegin', familyCardHtml({
+          id: Date.now(),
+          fullName,
+          roleLabel: role,
+          phone,
+          scheduleNotes: schedule,
+          notes,
+        }));
+        if (counter) counter.textContent = String(container.querySelectorAll('[data-family-id]').length);
       }
 
       closeModal();
@@ -2349,43 +3136,25 @@ function initBoardPortal() {
   const vanActionGroup = document.getElementById('vanProposalActionGroup');
 
   if (btnVoteYes && userVoteStatus) {
-    btnVoteYes.addEventListener('click', () => {
+    btnVoteYes.addEventListener('click', async () => {
+      if (await castBoardVote('yes')) return;
       userVoteStatus.innerHTML = '<span style="color: #166534; font-weight: 700;">✓ You Voted: YES (In Favor)</span>';
-      if (boardVotePendingBadge) {
-        boardVotePendingBadge.textContent = 'Ballot Recorded (Quorum Complete)';
-        boardVotePendingBadge.style.background = '#dcfce7';
-        boardVotePendingBadge.style.color = '#166534';
-      }
-      if (boardTallyText) boardTallyText.textContent = 'Quorum Tally: 5 of 5 Board Members Voted (5 Yes, 0 No, 0 Abstain) — Resolution Passed (Unanimous)';
-      if (boardTallyBar) boardTallyBar.style.width = '100%';
-      showPortalToast('🏛️ Ballot Recorded: YES on Resolution 2026-08 (Pastor Robert Vance)');
+      showPortalToast('🏛️ Ballot Recorded: YES on Resolution 2026-08');
     });
   }
 
   if (btnVoteNo && userVoteStatus) {
-    btnVoteNo.addEventListener('click', () => {
+    btnVoteNo.addEventListener('click', async () => {
+      if (await castBoardVote('no')) return;
       userVoteStatus.innerHTML = '<span style="color: #dc2626; font-weight: 700;">✕ You Voted: NO (Dissent)</span>';
-      if (boardVotePendingBadge) {
-        boardVotePendingBadge.textContent = 'Ballot Recorded (Quorum Complete)';
-        boardVotePendingBadge.style.background = '#dcfce7';
-        boardVotePendingBadge.style.color = '#166534';
-      }
-      if (boardTallyText) boardTallyText.textContent = 'Quorum Tally: 5 of 5 Board Members Voted (4 Yes, 1 No, 0 Abstain) — Resolution Passed (4-1)';
-      if (boardTallyBar) boardTallyBar.style.width = '100%';
       showPortalToast('🏛️ Ballot Recorded: NO on Resolution 2026-08');
     });
   }
 
   if (btnVoteAbstain && userVoteStatus) {
-    btnVoteAbstain.addEventListener('click', () => {
+    btnVoteAbstain.addEventListener('click', async () => {
+      if (await castBoardVote('abstain')) return;
       userVoteStatus.innerHTML = '<span style="color: #4b5563; font-weight: 700;">⚪ You Voted: ABSTAIN</span>';
-      if (boardVotePendingBadge) {
-        boardVotePendingBadge.textContent = 'Ballot Recorded (Quorum Complete)';
-        boardVotePendingBadge.style.background = '#dcfce7';
-        boardVotePendingBadge.style.color = '#166534';
-      }
-      if (boardTallyText) boardTallyText.textContent = 'Quorum Tally: 5 of 5 Board Members Voted (4 Yes, 0 No, 1 Abstain) — Resolution Passed (4-0-1)';
-      if (boardTallyBar) boardTallyBar.style.width = '100%';
       showPortalToast('🏛️ Ballot Recorded: ABSTAIN on Resolution 2026-08');
     });
   }
@@ -2398,7 +3167,44 @@ function initBoardPortal() {
   }
 
   if (btnZoom) {
-    btnZoom.addEventListener('click', () => {
+    btnZoom.addEventListener('click', async () => {
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/board/meetings/upcoming');
+          const meeting = json.data;
+          if (!meeting) {
+            window.notify?.warning('No upcoming board meeting is scheduled.');
+            return;
+          }
+
+          if (meeting.joinUrl) {
+            window.notify?.success(`Opening ${meeting.videoProvider || 'video'} session: ${meeting.title}`);
+            window.open(meeting.joinUrl, '_blank', 'noopener');
+            showPortalToast('🎥 Joining board meeting…');
+            return;
+          }
+
+          if (meeting.agoraChannel) {
+            const appLine = meeting.agoraAppId
+              ? `App ID: ${meeting.agoraAppId}`
+              : `App ID hint: ${meeting.agoraAppIdHint || 'SET_AGORA_APP_ID'}`;
+            window.notify?.info(
+              `Agora ${meeting.agoraReady ? 'ready' : 'stub'} for "${meeting.title}".\nChannel: ${meeting.agoraChannel}\n${appLine}\n${meeting.note || ''}`
+            );
+            showPortalToast(meeting.agoraReady
+              ? '📡 Agora configured — token endpoint available.'
+              : '📡 Agora channel reserved (set AGORA_APP_ID for live SDK).');
+            return;
+          }
+
+          window.notify?.warning('Meeting found but no join URL / Agora channel is configured.');
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to load board meeting.');
+          return;
+        }
+      }
+
       window.notify?.info('Connecting to Clean Pathways Board Video Bridge (Zoom ID: 849-209-1100).\nSession Host: Pastor Robert Vance (Board Chair)\nAttendees: Executive Director Executive Director, Treasurer Linda Myers, CPA.');
       showPortalToast('🎥 Joining remote Board of Directors session...');
     });
@@ -2450,7 +3256,7 @@ function initOrgFinanceHub() {
   if (btnCancelVendor) btnCancelVendor.addEventListener('click', closeVendorModal);
 
   if (vendorForm) {
-    vendorForm.addEventListener('submit', (e) => {
+    vendorForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('vendorNameInput')?.value.trim() || 'New Vendor';
       const category = document.getElementById('vendorCategorySelect')?.value || 'Facility Operations';
@@ -2458,28 +3264,36 @@ function initOrgFinanceHub() {
       const terms = document.getElementById('vendorTermsSelect')?.value || 'Net 30 ACH';
       const spend = document.getElementById('vendorSpendInput')?.value.trim() || '$500.00 / mo';
 
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/vendors', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              category,
+              ein,
+              payment_terms: terms,
+              monthly_spend_label: spend,
+            }),
+          });
+          if (vendorTbody && json.data) {
+            vendorTbody.insertAdjacentHTML('afterbegin', vendorRowHtml(json.data));
+          }
+          closeVendorModal();
+          vendorForm.reset();
+          showPortalToast(`✓ Added ${name} to vendors directory.`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to save vendor.');
+          return;
+        }
+      }
+
       if (vendorTbody) {
-        const tr = document.createElement('tr');
-        tr.style.borderBottom = '1px solid var(--border-color)';
-        tr.style.backgroundColor = '#ecfdf5';
-        tr.innerHTML = `
-          <td style="padding: 10px 14px;">
-            <div style="font-weight: 700; color: var(--color-primary);">${name}</div>
-            <div style="font-size: 0.72rem; color: var(--text-muted);">${ein}</div>
-          </td>
-          <td style="padding: 10px 14px;"><span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem;">${category}</span></td>
-          <td style="padding: 10px 14px; font-size: 0.78rem;">${terms}</td>
-          <td style="padding: 10px 14px; font-weight: 700; color: var(--color-primary);">${spend}</td>
-          <td style="padding: 10px 14px;"><span class="status-badge-live badge-compliant" style="font-size: 0.7rem;">✓ Active / Verified</span></td>
-          <td style="padding: 10px 14px; text-align: right;">
-            <button type="button" class="btn btn-sm btn-outline-blue" style="font-size: 0.7rem; padding: 2px 6px;" onclick="window.notify?.info('Viewing vendor agreement: ${name.replace(/'/g, "\\'")}');">Agreement</button>
-          </td>
-        `;
-        vendorTbody.insertBefore(tr, vendorTbody.firstChild);
-        setTimeout(() => {
-          tr.style.transition = 'background-color 1s ease';
-          tr.style.backgroundColor = '';
-        }, 1200);
+        vendorTbody.insertAdjacentHTML('afterbegin', vendorRowHtml({
+          id: Date.now(), name, category, ein, paymentTerms: terms, monthlySpendLabel: spend, status: 'active',
+        }));
       }
 
       closeVendorModal();
@@ -2499,7 +3313,7 @@ function initOrgFinanceHub() {
   if (btnCancelProposal) btnCancelProposal.addEventListener('click', closeProposalModal);
 
   if (proposalForm) {
-    proposalForm.addEventListener('submit', (e) => {
+    proposalForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('proposalTitleInput')?.value.trim() || 'New Purchase Proposal';
       const rawAmount = parseFloat(document.getElementById('proposalAmountInput')?.value || '0');
@@ -2509,34 +3323,44 @@ function initOrgFinanceHub() {
       const urgency = document.getElementById('proposalUrgencySelect')?.value || 'Standard';
       const justification = document.getElementById('proposalJustificationInput')?.value.trim() || 'Board review requested.';
 
+      if (window.CP_PORTAL_USER) {
+        try {
+          const json = await portalApi('/api/v1/portal/purchase-proposals', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title,
+              amount: isNaN(rawAmount) ? 0 : rawAmount,
+              funding_source: fund,
+              vendor_name: vendor,
+              urgency: String(urgency).toLowerCase(),
+              justification,
+            }),
+          });
+          if (proposalsContainer && json.data) {
+            proposalsContainer.insertAdjacentHTML('afterbegin', proposalCardHtml(json.data));
+          }
+          closeProposalModal();
+          proposalForm.reset();
+          showPortalToast(`✓ Purchase proposal "$${formattedAmount} - ${title}" saved.`);
+          return;
+        } catch (err) {
+          window.notify?.error(err.message || 'Unable to submit proposal.');
+          return;
+        }
+      }
+
       if (proposalsContainer) {
-        const card = document.createElement('div');
-        card.style.background = '#ecfdf5';
-        card.style.border = '1px solid #a7f3d0';
-        card.style.borderRadius = 'var(--radius-sm)';
-        card.style.padding = '10px 12px';
-        card.style.marginBottom = '10px';
-        card.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-            <div>
-              <strong style="color: #065f46;">${title}</strong>
-              <div style="font-size: 0.72rem; color: var(--text-muted);">Submitted by: Executive Director Executive Director • Vendor: ${vendor} (${fund})</div>
-            </div>
-            <strong style="color: #047857; font-size: 0.95rem;">$${formattedAmount}</strong>
-          </div>
-          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; font-style: italic;">
-            "${justification}"
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-            <span style="font-size: 0.72rem; color: #047857; font-weight: 600;">Status: Submitted to Board for Dec 03 Meeting (${urgency})</span>
-            <span class="status-badge-live badge-compliant" style="font-size: 0.7rem;">✓ Pending Review</span>
-          </div>
-        `;
-        proposalsContainer.insertBefore(card, proposalsContainer.firstChild);
-        setTimeout(() => {
-          card.style.transition = 'background-color 1s ease';
-          card.style.backgroundColor = '#ffffff';
-        }, 1200);
+        proposalsContainer.insertAdjacentHTML('afterbegin', proposalCardHtml({
+          id: Date.now(),
+          title,
+          amount: rawAmount,
+          fundingSource: fund,
+          vendorName: vendor,
+          urgency,
+          justification,
+          status: 'pending',
+        }));
       }
 
       closeProposalModal();

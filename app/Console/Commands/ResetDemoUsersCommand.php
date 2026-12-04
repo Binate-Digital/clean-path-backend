@@ -26,6 +26,8 @@ class ResetDemoUsersCommand extends Command
             'board@cleanpathways.com',
             'mentor@cleanpathways.com',
             'student@cleanpathways.com',
+            'partner@cleanpathways.com',
+            'probation@cleanpathways.com',
         ];
 
         foreach ($emails as $email) {

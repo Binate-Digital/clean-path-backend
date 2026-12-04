@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         apiPrefix: 'api',
+        then: function () {
+            \Illuminate\Support\Facades\Route::middleware('web')
+                ->group(base_path('routes/admin.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
@@ -18,10 +22,27 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
             'board.clinical' => \App\Http\Middleware\BlockBoardClinicalAccess::class,
+            'admin.active' => \App\Http\Middleware\EnsureAdminIsActive::class,
+            'admin.guest' => \App\Http\Middleware\RedirectIfAdminAuthenticated::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('portal'));
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
+        $middleware->redirectGuestsTo(function ($request) {
+            if ($request->is('admin') || $request->is('admin/*')) {
+                return route('admin.login');
+            }
+
+            return route('login');
+        });
+
+        $middleware->redirectUsersTo(function ($request) {
+            if ($request->is('admin') || $request->is('admin/*')) {
+                return route('admin.dashboard');
+            }
+
+            return route('portal');
+        });
 
         $middleware->validateCsrfTokens(except: [
             'api/v1/webhooks/paypal',

@@ -36,6 +36,10 @@ class BlockBoardClinicalAccess
             'api/v1/*/clinical*',
             'api/v1/ua*',
             'api/v1/medical*',
+            'api/v1/portal/journal*',
+            'api/v1/portal/safety*',
+            'api/v1/portal/gps*',
+            'api/v1/portal/partner-documents*',
             'portal/clinical*',
         );
     }

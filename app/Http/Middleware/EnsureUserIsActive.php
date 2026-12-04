@@ -13,21 +13,25 @@ class EnsureUserIsActive
     {
         $user = $request->user();
 
-        if ($user && ! $user->is_active) {
+        if ($user && (! $user->is_active || $user->enrollment_status === 'anonymized')) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            $message = $user->enrollment_status === 'anonymized'
+                ? 'This account has been anonymized and can no longer sign in.'
+                : 'This account has been deactivated.';
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'This account has been deactivated.',
+                    'message' => $message,
                 ], 403);
             }
 
             return redirect()
                 ->route('login')
-                ->withErrors(['email' => 'This account has been deactivated.']);
+                ->withErrors(['email' => $message]);
         }
 
         if ($user && (int) $request->session()->get('auth_token_version', $user->token_version) !== (int) $user->token_version) {

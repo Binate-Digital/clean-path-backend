@@ -51,6 +51,22 @@ class PortalUsersSeeder extends Seeder
                 'role' => User::ROLE_STUDENT,
                 'access_scope_label' => 'Own records & coursework',
             ],
+            [
+                'email' => 'partner@cleanpathways.com',
+                'name' => 'Clinical Partner',
+                'full_name' => 'Dr. Michael Peterson',
+                'username' => 'partner',
+                'role' => User::ROLE_PARTNER,
+                'access_scope_label' => 'Two-way clinical document exchange',
+            ],
+            [
+                'email' => 'probation@cleanpathways.com',
+                'name' => 'Probation Liaison',
+                'full_name' => 'Marcus Miller',
+                'username' => 'probation',
+                'role' => User::ROLE_PROBATION,
+                'access_scope_label' => 'Compliance certificates, curfew & UA screens',
+            ],
         ];
 
         $created = [];

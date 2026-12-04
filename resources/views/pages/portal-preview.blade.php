@@ -265,21 +265,21 @@
                     <div class="badge-icon-box">🛡️</div>
                     <div style="font-weight: 700; font-size: 0.875rem; color: var(--color-primary);">Mind & Will</div>
                     <div style="font-size: 0.75rem; color: var(--text-muted);">Study 1 Foundations</div>
-                    <button type="button" class="badge-share-btn shared" data-badge-name="Mind & Will">✓ Shared on Feed</button>
+                    <button type="button" class="badge-share-btn shared" data-badge-key="mind-will" data-badge-name="Mind & Will">✓ Shared on Feed</button>
                   </div>
 
                   <div class="badge-item-card earned">
                     <div class="badge-icon-box">📖</div>
                     <div style="font-weight: 700; font-size: 0.875rem; color: var(--color-primary);">Memory Master</div>
                     <div style="font-size: 0.75rem; color: var(--text-muted);">Romans 8:16 & John 1:12</div>
-                    <button type="button" class="badge-share-btn shared" data-badge-name="Memory Master">✓ Shared on Feed</button>
+                    <button type="button" class="badge-share-btn shared" data-badge-key="memory-master" data-badge-name="Memory Master">✓ Shared on Feed</button>
                   </div>
 
                   <div class="badge-item-card earned">
                     <div class="badge-icon-box">🌱</div>
                     <div style="font-weight: 700; font-size: 0.875rem; color: var(--color-primary);">Attitude Renewal</div>
                     <div style="font-size: 0.75rem; color: var(--text-muted);">Study 3 Character</div>
-                    <button type="button" class="badge-share-btn" data-badge-name="Attitude Renewal">Share to Feed</button>
+                    <button type="button" class="badge-share-btn" data-badge-key="attitude-renewal" data-badge-name="Attitude Renewal">Share to Feed</button>
                   </div>
 
                   <div class="badge-item-card">
@@ -1056,7 +1056,7 @@
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;">
-                <button class="btn btn-blue" onclick="window.notify?.info('Reflection saved and prayer timer logged (3:00 min)!')">Save Reflection & Log Prayer</button>
+                <button type="button" class="btn btn-blue" id="btnSaveJournalReflection">Save Reflection & Log Prayer</button>
                 <span style="font-size: 0.8125rem; color: var(--text-muted);">Encrypted with HIPAA-compliant safeguards</span>
               </div>
 
@@ -2588,10 +2588,10 @@
                       <label class="form-label" style="font-weight: 600; font-size: 0.8125rem;">Select Staff / Volunteer Member</label>
                       <select id="offboardUserSelect" class="form-control form-control-sm" required>
                         <option value="">Choose account to offboard...</option>
-                        <option value="Marcus Miller (Probation Liaison)">Marcus Miller (Probation Liaison)</option>
-                        <option value="David Reynolds (Senior Mentor)">David Reynolds (Senior Mentor)</option>
-                        <option value="Sarah Jenkins, MSW (Case Manager)">Sarah Jenkins, MSW (Case Manager)</option>
-                        <option value="Dr. Michael Peterson (Clinician)">Dr. Michael Peterson (Clinician)</option>
+                        <option value="mentor@cleanpathways.com">mentor@cleanpathways.com (Senior Mentor)</option>
+                        <option value="staff@cleanpathways.com">staff@cleanpathways.com (Case Manager)</option>
+                        <option value="probation@cleanpathways.com">probation@cleanpathways.com (Probation Liaison)</option>
+                        <option value="partner@cleanpathways.com">partner@cleanpathways.com (Clinician Partner)</option>
                       </select>
                     </div>
 
@@ -2631,9 +2631,7 @@
                       <label class="form-label" style="font-weight: 600; font-size: 0.8125rem;">Select Discharged Resident Profile</label>
                       <select id="purgeResidentSelect" class="form-control form-control-sm" required>
                         <option value="">Select resident record...</option>
-                        <option value="Marcus Vance (Discharged #092)">Marcus Vance (Discharged #092)</option>
-                        <option value="Archived Resident Record #088">Archived Resident Record #088</option>
-                        <option value="Archived Resident Record #074">Archived Resident Record #074</option>
+                        <option value="student@cleanpathways.com">student@cleanpathways.com (John David)</option>
                       </select>
                     </div>
 

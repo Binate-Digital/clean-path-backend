@@ -56,4 +56,41 @@ return [
         ],
     ],
 
+    /*
+    | Agora board video (Phase A = channel stub; live SDK when APP_ID + token ready).
+    */
+    'agora' => [
+        'app_id' => env('AGORA_APP_ID'),
+        'app_certificate' => env('AGORA_APP_CERTIFICATE'),
+        'default_channel_prefix' => env('AGORA_CHANNEL_PREFIX', 'cp-board'),
+        'token_ttl_seconds' => (int) env('AGORA_TOKEN_TTL', 3600),
+    ],
+
+    /*
+    | Twilio SMS — curfew/safety alerts + MFA OTP (log driver when keys absent).
+    */
+    'twilio' => [
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'from' => env('TWILIO_FROM'),
+        'alert_fallback_phone' => env('TWILIO_ALERT_FALLBACK_PHONE'),
+    ],
+
+    'crypto' => [
+        'journal_key' => env('JOURNAL_ENCRYPTION_KEY'),
+    ],
+
+    'plaid' => [
+        'client_id' => env('PLAID_CLIENT_ID'),
+        'secret' => env('PLAID_SECRET'),
+        'env' => env('PLAID_ENV', 'sandbox'),
+        'base_url' => env('PLAID_BASE_URL', 'https://sandbox.plaid.com'),
+    ],
+
+    'dwolla' => [
+        'key' => env('DWOLLA_KEY'),
+        'secret' => env('DWOLLA_SECRET'),
+        'base_url' => env('DWOLLA_BASE_URL', 'https://api-sandbox.dwolla.com'),
+    ],
+
 ];

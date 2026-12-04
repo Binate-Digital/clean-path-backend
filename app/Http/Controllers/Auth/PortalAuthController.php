@@ -53,9 +53,11 @@ class PortalAuthController extends Controller
             ]);
         }
 
-        if (! $user->is_active) {
+        if (! $user->is_active || $user->enrollment_status === 'anonymized') {
             throw ValidationException::withMessages([
-                'email' => 'This account has been deactivated.',
+                'email' => $user->enrollment_status === 'anonymized'
+                    ? 'This account has been anonymized and can no longer sign in.'
+                    : 'This account has been deactivated.',
             ]);
         }
 

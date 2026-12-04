@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             SiteSettingsSeeder::class,
             PublicContentSeeder::class,
             PortalUsersSeeder::class,
+            PortalCoreSeeder::class,
+            AdminSeeder::class,
         ]);
     }
 }
