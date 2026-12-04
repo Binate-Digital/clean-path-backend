@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\HarmKeyword;
 use Illuminate\Http\Request;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 class AdminHarmKeywordController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public function index(Request $request)
     {
@@ -35,7 +37,7 @@ class AdminHarmKeywordController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return back()->with('status', 'Keyword added.');
+        return $this->adminSuccess($request, 'Keyword added.');
     }
 
     public function update(Request $request, HarmKeyword $harm_keyword)
@@ -46,13 +48,13 @@ class AdminHarmKeywordController extends Controller
 
         $harm_keyword->update($validated);
 
-        return back()->with('status', 'Keyword updated.');
+        return $this->adminSuccess($request, 'Keyword updated.');
     }
 
-    public function destroy(HarmKeyword $harm_keyword)
+    public function destroy(Request $request, HarmKeyword $harm_keyword)
     {
         $harm_keyword->delete();
 
-        return back()->with('status', 'Keyword deleted.');
+        return $this->adminSuccess($request, 'Keyword deleted.');
     }
 }

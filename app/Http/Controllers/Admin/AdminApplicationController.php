@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rule;
 class AdminApplicationController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public const STATUSES = ['pending', 'reviewed', 'accepted', 'rejected', 'waitlisted'];
 
@@ -43,6 +45,6 @@ class AdminApplicationController extends Controller
 
         $application->update($validated);
 
-        return back()->with('status', 'Application status updated.');
+        return $this->adminSuccess($request, 'Application status updated.');
     }
 }

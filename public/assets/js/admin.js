@@ -1,14 +1,74 @@
 (function () {
-  function ensureNotify() {
-    if (window.notify && typeof window.notify.error === 'function') {
-      return window.notify;
+  'use strict';
+
+  function toastHost() {
+    let host = document.getElementById('admin-toast-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'admin-toast-host';
+      host.className = 'admin-toast-host';
+      document.body.appendChild(host);
+    }
+    return host;
+  }
+
+  function showFallbackToast(type, message) {
+    if (!message) return;
+    const el = document.createElement('div');
+    el.className = 'admin-toast admin-toast-' + (type || 'info');
+    el.setAttribute('role', 'alert');
+    el.innerHTML =
+      '<div class="admin-toast-msg"></div><button type="button" class="admin-toast-close" aria-label="Close">&times;</button>';
+    el.querySelector('.admin-toast-msg').textContent = String(message);
+    toastHost().appendChild(el);
+
+    const remove = () => {
+      el.classList.add('is-hiding');
+      setTimeout(() => el.remove(), 220);
+    };
+    el.querySelector('.admin-toast-close')?.addEventListener('click', remove);
+    setTimeout(remove, type === 'error' ? 6500 : 4500);
+  }
+
+  function hasToastr() {
+    return typeof window.toastr === 'object' && typeof window.toastr.success === 'function';
+  }
+
+  function showToast(type, message) {
+    const msg = (message || '').toString().trim();
+    if (!msg) return;
+
+    if (hasToastr()) {
+      try {
+        if (typeof toastr.options === 'object') {
+          toastr.options.closeButton = true;
+          toastr.options.progressBar = true;
+          toastr.options.positionClass = 'toast-top-right';
+          toastr.options.timeOut = type === 'error' ? 6500 : 4500;
+          toastr.options.extendedTimeOut = 2000;
+          toastr.options.newestOnTop = true;
+          toastr.options.preventDuplicates = true;
+        }
+        if (typeof toastr[type] === 'function') {
+          toastr[type](msg);
+        } else {
+          toastr.info(msg);
+        }
+        return;
+      } catch (_) {
+        // fall through to custom toast
+      }
     }
 
+    showFallbackToast(type, msg);
+  }
+
+  function installNotify() {
     window.notify = {
-      success: (msg) => (window.toastr ? toastr.success(msg) : alert(msg)),
-      error: (msg) => (window.toastr ? toastr.error(msg) : alert(msg)),
-      info: (msg) => (window.toastr ? toastr.info(msg) : alert(msg)),
-      warning: (msg) => (window.toastr ? toastr.warning(msg) : alert(msg)),
+      success: (msg) => showToast('success', msg),
+      error: (msg) => showToast('error', msg),
+      info: (msg) => showToast('info', msg),
+      warning: (msg) => showToast('warning', msg),
       flash: function (type, message) {
         try {
           sessionStorage.setItem(
@@ -18,8 +78,17 @@
         } catch (_) {}
       },
     };
-
     return window.notify;
+  }
+
+  function playFlashedToast() {
+    try {
+      const raw = sessionStorage.getItem('cp_admin_flash_toast');
+      if (!raw) return;
+      sessionStorage.removeItem('cp_admin_flash_toast');
+      const payload = JSON.parse(raw);
+      showToast(payload.type || 'success', payload.message || '');
+    } catch (_) {}
   }
 
   function csrfToken() {
@@ -50,19 +119,13 @@
         return {};
       }
     }
-
     const text = await res.text().catch(() => '');
     return text ? { message: text.slice(0, 180) } : {};
   }
 
-  /**
-   * AJAX form helper — always surfaces toastr errors.
-   * data-admin-ajax on <form>
-   * optional: data-success-redirect, data-loading-text
-   */
   async function handleAjaxForm(form, event) {
     event.preventDefault();
-    const notify = ensureNotify();
+    const notify = installNotify();
     const btn = form.querySelector('button[type="submit"]');
     const original = btn?.innerHTML;
     const loading = form.getAttribute('data-loading-text') || 'Please wait…';
@@ -73,8 +136,9 @@
     }
 
     try {
+      const method = (form.getAttribute('method') || 'POST').toUpperCase();
       const res = await fetch(form.action, {
-        method: (form.getAttribute('method') || 'POST').toUpperCase(),
+        method: method === 'GET' ? 'POST' : method,
         headers: {
           Accept: 'application/json',
           'X-CSRF-TOKEN': csrfToken(),
@@ -118,30 +182,44 @@
     }
   }
 
-  function bootAdminForms() {
-    const notify = ensureNotify();
-
-    // Show server-rendered validation / status as toasts.
-    document.querySelectorAll('[data-admin-toast]').forEach((el) => {
-      const type = el.getAttribute('data-admin-toast') || 'error';
-      const message = (el.textContent || '').trim();
-      if (!message) return;
-      if (typeof notify[type] === 'function') notify[type](message);
-    });
-
+  function bindAjaxForms() {
     document.querySelectorAll('form[data-admin-ajax]').forEach((form) => {
+      const method = (form.getAttribute('method') || 'GET').toUpperCase();
+      if (method === 'GET') return; // never AJAX search/filter forms
       if (form.dataset.adminAjaxBound === '1') return;
       form.dataset.adminAjaxBound = '1';
       form.addEventListener('submit', (e) => handleAjaxForm(form, e));
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootAdminForms);
-  } else {
-    bootAdminForms();
+  function showServerToasts() {
+    const notify = installNotify();
+    document.querySelectorAll('[data-admin-toast]').forEach((el) => {
+      const type = el.getAttribute('data-admin-toast') || 'error';
+      const message = (el.textContent || '').trim();
+      if (!message) return;
+      notify[type] ? notify[type](message) : notify.info(message);
+    });
   }
 
-  window.adminForms = { handleAjaxForm, extractErrorMessage, ensureNotify, bootAdminForms };
-})();
+  function boot() {
+    installNotify();
+    playFlashedToast();
+    showServerToasts();
+    bindAjaxForms();
+  }
 
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  window.adminForms = {
+    handleAjaxForm,
+    extractErrorMessage,
+    installNotify,
+    showToast,
+    bindAjaxForms,
+  };
+})();

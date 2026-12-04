@@ -7,7 +7,7 @@
 @section('content')
   <div class="admin-panel-card" style="margin-bottom:16px;">
     <h2>Add keyword</h2>
-    <form method="POST" action="{{ route('admin.harm-keywords.store') }}" class="admin-form-grid">
+    <form method="POST" action="{{ route('admin.harm-keywords.store') }}" class="admin-form-grid" data-admin-ajax data-loading-text="Saving…">
       @csrf
       <div class="form-group"><label class="form-label">Term</label><input name="term" class="form-control" required></div>
       <div class="form-group" style="display:flex;align-items:end;"><button class="btn btn-accent" type="submit">Add</button></div>
@@ -35,11 +35,11 @@
           <td>{{ $kw->is_active ? 'Yes' : 'No' }}</td>
           <td>{{ $kw->createdBy?->full_name ?: '—' }}</td>
           <td style="white-space:nowrap;">
-            <form method="POST" action="{{ route('admin.harm-keywords.update', $kw) }}" style="display:inline;">@csrf @method('PUT')
+            <form method="POST" action="{{ route('admin.harm-keywords.update', $kw) }}" style="display:inline;" data-admin-ajax data-loading-text="Saving…">@csrf @method('PUT')
               <input type="hidden" name="is_active" value="{{ $kw->is_active ? 0 : 1 }}">
               <button type="submit" class="admin-link-btn">{{ $kw->is_active ? 'Disable' : 'Enable' }}</button>
             </form>
-            <form method="POST" action="{{ route('admin.harm-keywords.destroy', $kw) }}" style="display:inline;" onsubmit="return confirm('Delete?')">@csrf @method('DELETE')
+            <form method="POST" action="{{ route('admin.harm-keywords.destroy', $kw) }}" style="display:inline;" onsubmit="return confirm('Delete?')" data-admin-ajax data-loading-text="Saving…">@csrf @method('DELETE')
               <button type="submit" class="admin-link-btn">Delete</button>
             </form>
           </td>

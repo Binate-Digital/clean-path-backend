@@ -18,7 +18,7 @@
     </div>
   </div>
   <div class="admin-panel-card">
-    <form method="POST" action="{{ route('admin.documents.update', $document) }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+    <form method="POST" action="{{ route('admin.documents.update', $document) }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;" data-admin-ajax data-loading-text="Saving…">
       @csrf @method('PUT')
       <div class="form-group" style="min-width:220px;">
         <label class="form-label">Status</label>

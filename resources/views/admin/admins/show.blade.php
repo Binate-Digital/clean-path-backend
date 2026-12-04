@@ -8,7 +8,7 @@
   <p style="margin-bottom:16px;"><a href="{{ route('admin.admins.index') }}" class="admin-link">← Back</a></p>
   <div class="admin-panel-card">
     <h2>{{ $admin->name }}</h2>
-    <form method="POST" action="{{ route('admin.admins.update', $admin) }}" class="admin-form-grid">
+    <form method="POST" action="{{ route('admin.admins.update', $admin) }}" class="admin-form-grid" data-admin-ajax data-loading-text="Saving…">
       @csrf @method('PUT')
       <div class="form-group"><label class="form-label">Name</label><input name="name" class="form-control" value="{{ old('name',$admin->name) }}" required></div>
       <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ old('email',$admin->email) }}" required></div>

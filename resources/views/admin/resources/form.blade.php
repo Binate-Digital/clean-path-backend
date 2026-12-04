@@ -5,7 +5,7 @@
 @section('content')
   <p style="margin-bottom:16px;"><a href="{{ route('admin.resources.index') }}" class="admin-link">← Back</a></p>
   <div class="admin-panel-card">
-    <form method="POST" action="{{ $resource->exists ? route('admin.resources.update', $resource) : route('admin.resources.store') }}" class="admin-form-grid">
+    <form method="POST" action="{{ $resource- data-admin-ajax data-loading-text="Saving…">exists ? route('admin.resources.update', $resource) : route('admin.resources.store') }}" class="admin-form-grid">
       @csrf
       @if($resource->exists) @method('PUT') @endif
       <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Name</label><input name="name" class="form-control" value="{{ old('name',$resource->name) }}" required></div>

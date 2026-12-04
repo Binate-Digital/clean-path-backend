@@ -18,7 +18,7 @@
     </div>
   </div>
   <div class="admin-panel-card">
-    <form method="POST" action="{{ route('admin.vendors.update', $vendor) }}" class="admin-form-grid">
+    <form method="POST" action="{{ route('admin.vendors.update', $vendor) }}" class="admin-form-grid" data-admin-ajax data-loading-text="Saving…">
       @csrf @method('PUT')
       <div class="form-group"><label class="form-label">Status</label><input name="status" class="form-control" value="{{ old('status',$vendor->status) }}" required></div>
       <div class="form-group"><label class="form-label">Active</label>

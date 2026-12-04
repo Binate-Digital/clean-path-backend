@@ -7,7 +7,7 @@
 @section('content')
   <div class="admin-panel-card" style="margin-bottom:16px;">
     <h2>Public site controls</h2>
-    <form method="POST" action="{{ route('admin.settings.update') }}" class="admin-form-grid">
+    <form method="POST" action="{{ route('admin.settings.update') }}" class="admin-form-grid" data-admin-ajax data-loading-text="Saving…">
       @csrf @method('PUT')
       <div class="form-group">
         <label class="form-label">Board recruiting</label>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\EventItem;
 use Illuminate\Http\Request;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 class AdminEventController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public function index(Request $request)
     {
@@ -33,7 +35,7 @@ class AdminEventController extends Controller
     {
         $event = EventItem::query()->create($this->validated($request));
 
-        return redirect()->route('admin.events.show', $event)->with('status', 'Event created.');
+        return $this->adminSuccess($request, 'Event created.', route('admin.events.show', $event));
     }
 
     public function show(EventItem $event)
@@ -52,14 +54,14 @@ class AdminEventController extends Controller
     {
         $event->update($this->validated($request));
 
-        return redirect()->route('admin.events.show', $event)->with('status', 'Event updated.');
+        return $this->adminSuccess($request, 'Event updated.', route('admin.events.show', $event));
     }
 
-    public function destroy(EventItem $event)
+    public function destroy(Request $request, EventItem $event)
     {
         $event->delete();
 
-        return redirect()->route('admin.events.index')->with('status', 'Event deleted.');
+        return $this->adminSuccess($request, 'Event deleted.', route('admin.events.index'));
     }
 
     private function validated(Request $request): array

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\PurchaseProposal;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rule;
 class AdminProposalController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public const STATUSES = ['pending', 'approved', 'rejected'];
 
@@ -48,6 +50,6 @@ class AdminProposalController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back()->with('status', 'Proposal status updated.');
+        return $this->adminSuccess($request, 'Proposal status updated.');
     }
 }

@@ -21,7 +21,7 @@
   </div>
   <div class="admin-panel-card">
     <h2>Update</h2>
-    <form method="POST" action="{{ route('admin.users.update', $user) }}" class="admin-form-grid">
+    <form method="POST" action="{{ route('admin.users.update', $user) }}" class="admin-form-grid" data-admin-ajax data-loading-text="Saving…">
       @csrf
       @method('PUT')
       <div class="form-group">

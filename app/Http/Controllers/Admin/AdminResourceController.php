@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\ResourceItem;
 use Illuminate\Http\Request;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 class AdminResourceController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public function index(Request $request)
     {
@@ -34,7 +36,7 @@ class AdminResourceController extends Controller
     {
         $resource = ResourceItem::query()->create($this->validated($request));
 
-        return redirect()->route('admin.resources.index')->with('status', 'Resource created.');
+        return $this->adminSuccess($request, 'Resource created.', route('admin.resources.index'));
     }
 
     public function edit(ResourceItem $resource)
@@ -46,14 +48,14 @@ class AdminResourceController extends Controller
     {
         $resource->update($this->validated($request));
 
-        return redirect()->route('admin.resources.index')->with('status', 'Resource updated.');
+        return $this->adminSuccess($request, 'Resource updated.', route('admin.resources.index'));
     }
 
-    public function destroy(ResourceItem $resource)
+    public function destroy(Request $request, ResourceItem $resource)
     {
         $resource->delete();
 
-        return redirect()->route('admin.resources.index')->with('status', 'Resource deleted.');
+        return $this->adminSuccess($request, 'Resource deleted.', route('admin.resources.index'));
     }
 
     private function validated(Request $request): array

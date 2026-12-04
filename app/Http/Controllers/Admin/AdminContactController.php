@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rule;
 class AdminContactController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public const STATUSES = ['new', 'in_progress', 'resolved', 'archived'];
 
@@ -43,6 +45,6 @@ class AdminContactController extends Controller
 
         $contact->update($validated);
 
-        return back()->with('status', 'Contact message updated.');
+        return $this->adminSuccess($request, 'Contact message updated.');
     }
 }

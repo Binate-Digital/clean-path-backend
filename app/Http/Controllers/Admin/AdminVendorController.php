@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 class AdminVendorController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public function index(Request $request)
     {
@@ -40,6 +42,6 @@ class AdminVendorController extends Controller
 
         $vendor->update($validated);
 
-        return back()->with('status', 'Vendor updated.');
+        return $this->adminSuccess($request, 'Vendor updated.');
     }
 }

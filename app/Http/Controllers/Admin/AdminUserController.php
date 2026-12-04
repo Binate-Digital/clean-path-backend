@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rule;
 class AdminUserController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public function index(Request $request)
     {
@@ -53,6 +55,6 @@ class AdminUserController extends Controller
 
         $user->fill($validated)->save();
 
-        return back()->with('status', 'Portal user updated.');
+        return $this->adminSuccess($request, 'Portal user updated.');
     }
 }

@@ -23,7 +23,7 @@
     </div>
     @if($event->description)<p style="margin-top:16px;white-space:pre-wrap;">{{ $event->description }}</p>@endif
   </div>
-  <form method="POST" action="{{ route('admin.events.destroy', $event) }}" onsubmit="return confirm('Delete this event?')">
+  <form method="POST" action="{{ route('admin.events.destroy', $event) }}" onsubmit="return confirm('Delete this event?')" data-admin-ajax data-loading-text="Saving…">
     @csrf @method('DELETE')
     <button class="btn" type="submit" style="background:#fff;border:1px solid #fecaca;color:#991b1b;">Delete event</button>
   </form>

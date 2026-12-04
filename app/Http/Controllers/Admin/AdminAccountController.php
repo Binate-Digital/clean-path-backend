@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ use Illuminate\Validation\Rules\Password;
 class AdminAccountController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public function index(Request $request)
     {
@@ -47,7 +49,7 @@ class AdminAccountController extends Controller
             'email_verified_at' => now(),
         ]);
 
-        return redirect()->route('admin.admins.index')->with('status', 'Admin account created.');
+        return $this->adminSuccess($request, 'Admin account created.', route('admin.admins.index'));
     }
 
     public function update(Request $request, Admin $admin)
@@ -71,6 +73,6 @@ class AdminAccountController extends Controller
         }
         $admin->save();
 
-        return back()->with('status', 'Admin account updated.');
+        return $this->adminSuccess($request, 'Admin account updated.');
     }
 }

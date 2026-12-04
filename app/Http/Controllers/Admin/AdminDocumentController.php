@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\PortalDocument;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rule;
 class AdminDocumentController extends Controller
 {
     use AppliesListFilters;
+    use AdminResponds;
 
     public const STATUSES = ['pending_review', 'verified', 'rejected'];
 
@@ -48,6 +50,6 @@ class AdminDocumentController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back()->with('status', 'Document status updated.');
+        return $this->adminSuccess($request, 'Document status updated.');
     }
 }

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 
 class AdminSettingController extends Controller
 {
+    use AdminResponds;
+
     public function index()
     {
         $settings = SiteSetting::query()->orderBy('key')->get();
@@ -44,6 +47,6 @@ class AdminSettingController extends Controller
             'supportHours' => $validated['support_hours'],
         ]);
 
-        return back()->with('status', 'Site settings saved.');
+        return $this->adminSuccess($request, 'Site settings saved.');
     }
 }

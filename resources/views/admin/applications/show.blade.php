@@ -24,7 +24,7 @@
   </div>
   <div class="admin-panel-card">
     <h2>Update status</h2>
-    <form method="POST" action="{{ route('admin.applications.update', $application) }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+    <form method="POST" action="{{ route('admin.applications.update', $application) }}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;" data-admin-ajax data-loading-text="Saving…">
       @csrf @method('PUT')
       <div class="form-group" style="min-width:200px;">
         <label class="form-label">Status</label>

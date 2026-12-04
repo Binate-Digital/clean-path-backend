@@ -33,7 +33,7 @@
           <td>{{ $resource->is_active ? 'Yes' : 'No' }}</td>
           <td style="white-space:nowrap;">
             <a class="admin-link" href="{{ route('admin.resources.edit', $resource) }}">Edit</a>
-            <form method="POST" action="{{ route('admin.resources.destroy', $resource) }}" style="display:inline;" onsubmit="return confirm('Delete?')">@csrf @method('DELETE')<button type="submit" class="admin-link-btn">Delete</button></form>
+            <form method="POST" action="{{ route('admin.resources.destroy', $resource) }}" style="display:inline;" onsubmit="return confirm('Delete?')" data-admin-ajax data-loading-text="Saving…">@csrf @method('DELETE')<button type="submit" class="admin-link-btn">Delete</button></form>
           </td>
         </tr>
       @empty
