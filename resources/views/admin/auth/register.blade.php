@@ -24,7 +24,7 @@
       </div>
     @endif
 
-    <form id="adminRegisterForm" method="POST" action="{{ route('admin.register.store') }}">
+    <form id="adminRegisterForm" method="POST" action="{{ route('admin.register.store') }}" data-admin-ajax data-loading-text="Creating…" data-success-redirect="{{ route('admin.dashboard') }}">
       @csrf
       <div class="form-group">
         <label class="form-label" for="name">Full name</label>
@@ -55,40 +55,3 @@
     </p>
   </div>
 @endsection
-
-@push('scripts')
-<script>
-document.getElementById('adminRegisterForm')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  const btn = form.querySelector('button[type="submit"]');
-  const original = btn?.innerHTML;
-  if (btn) { btn.disabled = true; btn.innerHTML = 'Creating…'; }
-
-  try {
-    const res = await fetch(form.action, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: new FormData(form),
-      credentials: 'same-origin',
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Registration failed.');
-      window.notify?.error(msg);
-      if (btn) { btn.disabled = false; btn.innerHTML = original; }
-      return;
-    }
-    window.notify?.flash('success', data.message || 'Admin account created.');
-    window.location.href = data.redirect || '{{ route('admin.dashboard') }}';
-  } catch (_) {
-    window.notify?.error('Network error. Please try again.');
-    if (btn) { btn.disabled = false; btn.innerHTML = original; }
-  }
-});
-</script>
-@endpush

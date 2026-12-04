@@ -14,6 +14,13 @@
   @stack('styles')
 </head>
 <body class="admin-body">
+  @if (session('status'))
+    <div class="sr-only" data-admin-toast="success">{{ session('status') }}</div>
+  @endif
+  @if ($errors->any())
+    <div class="sr-only" data-admin-toast="error">{{ $errors->first() }}</div>
+  @endif
+
   <div class="admin-auth-wrap">
     @yield('content')
   </div>
@@ -25,8 +32,8 @@
       closeButton: true,
       progressBar: true,
       positionClass: 'toast-top-right',
-      timeOut: 4500,
-      extendedTimeOut: 1500,
+      timeOut: 5500,
+      extendedTimeOut: 2000,
       newestOnTop: true,
       preventDuplicates: true,
     };
@@ -55,6 +62,7 @@
       } catch (_) {}
     })();
   </script>
+  <script src="{{ asset('assets/js/admin.js') }}"></script>
   @stack('scripts')
 </body>
 </html>

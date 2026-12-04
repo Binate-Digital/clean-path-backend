@@ -40,7 +40,7 @@
             <strong>{{ $adminUser?->name }}</strong>
             <span>{{ $adminUser?->email }}</span>
           </div>
-          <form method="POST" action="{{ route('admin.logout') }}" id="adminLogoutForm">
+          <form method="POST" action="{{ route('admin.logout') }}" id="adminLogoutForm" data-admin-ajax data-loading-text="Signing out…" data-success-redirect="{{ route('admin.login') }}">
             @csrf
             <button type="submit" class="btn btn-accent admin-topbar-logout">Sign out</button>
           </form>
@@ -49,11 +49,13 @@
 
       <main class="admin-content">
         @if (session('status'))
+          <div class="sr-only" data-admin-toast="success">{{ session('status') }}</div>
           <div style="background:#f0fdf4;border:1px solid #86efac;color:#166534;padding:12px 14px;border-radius:8px;margin-bottom:16px;">
             {{ session('status') }}
           </div>
         @endif
         @if ($errors->any())
+          <div class="sr-only" data-admin-toast="error">{{ $errors->first() }}</div>
           <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px 14px;border-radius:8px;margin-bottom:16px;">
             {{ $errors->first() }}
           </div>
@@ -101,28 +103,8 @@
       } catch (_) {}
     })();
 
-    document.getElementById('adminLogoutForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      try {
-        const res = await fetch(form.action, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-            'X-Requested-With': 'XMLHttpRequest',
-          },
-          body: new FormData(form),
-          credentials: 'same-origin',
-        });
-        const data = await res.json().catch(() => ({}));
-        window.notify?.flash('success', data.message || 'Signed out of admin panel.');
-        window.location.href = data.redirect || '{{ route('admin.login') }}';
-      } catch (_) {
-        form.submit();
-      }
-    });
   </script>
+  <script src="{{ asset('assets/js/admin.js') }}"></script>
   @stack('scripts')
 </body>
 </html>

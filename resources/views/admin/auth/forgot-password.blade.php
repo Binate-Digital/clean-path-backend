@@ -24,7 +24,7 @@
       <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px;border-radius:8px;margin-bottom:16px;">{{ $errors->first() }}</div>
     @endif
 
-    <form method="POST" action="{{ route('admin.password.email') }}" id="adminForgotForm">
+    <form method="POST" action="{{ route('admin.password.email') }}" id="adminForgotForm" data-admin-ajax data-loading-text="Sending…">
       @csrf
       <div class="form-group">
         <label class="form-label" for="email">Admin email</label>
@@ -39,31 +39,3 @@
   </div>
 @endsection
 
-@push('scripts')
-<script>
-document.getElementById('adminForgotForm')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  try {
-    const res = await fetch(form.action, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: new FormData(form),
-      credentials: 'same-origin',
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      window.notify?.error(data.message || (data.errors ? Object.values(data.errors)[0][0] : 'Unable to send reset link.'));
-      return;
-    }
-    window.notify?.success(data.message || 'Reset link sent.');
-  } catch (_) {
-    window.notify?.error('Network error. Please try again.');
-  }
-});
-</script>
-@endpush

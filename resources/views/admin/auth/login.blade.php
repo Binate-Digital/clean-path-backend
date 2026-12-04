@@ -15,7 +15,7 @@
     <span class="section-badge">Restricted Access</span>
     <h1 style="font-size:1.75rem;margin:10px 0 8px;color:var(--color-primary);">Admin sign in</h1>
     <p style="color:var(--text-muted);margin-bottom:24px;">
-      Separate from the staff portal — both can stay signed in in the same browser.
+      Use your admin account credentials.
     </p>
 
     @if (session('status'))
@@ -29,7 +29,7 @@
       </div>
     @endif
 
-    <form id="adminLoginForm" method="POST" action="{{ route('admin.login.store') }}">
+    <form id="adminLoginForm" method="POST" action="{{ route('admin.login.store') }}" data-admin-ajax data-loading-text="Signing in…" data-success-redirect="{{ route('admin.dashboard') }}">
       @csrf
       <div class="form-group">
         <label class="form-label" for="email">Admin email</label>
@@ -54,8 +54,6 @@
     <p style="margin-top:18px;font-size:0.875rem;color:var(--text-muted);">
       Need an account?
       <a href="{{ route('admin.register') }}" style="color:var(--color-primary);font-weight:600;">Create admin</a>
-      ·
-      <a href="{{ url('/') }}" style="color:var(--color-primary);font-weight:600;">Website</a>
     </p>
 
     <div style="margin-top:16px;font-size:0.8125rem;color:var(--text-muted);line-height:1.55;">
@@ -63,41 +61,3 @@
     </div>
   </div>
 @endsection
-
-@push('scripts')
-<script>
-document.getElementById('adminLoginForm')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  const btn = form.querySelector('button[type="submit"]');
-  const original = btn?.innerHTML;
-  if (btn) { btn.disabled = true; btn.innerHTML = 'Signing in…'; }
-
-  try {
-    const res = await fetch(form.action, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: new FormData(form),
-      credentials: 'same-origin',
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Sign-in failed.');
-      window.notify?.error(msg);
-      if (btn) { btn.disabled = false; btn.innerHTML = original; }
-      return;
-    }
-    const successMsg = data.message || 'Signed in to admin panel.';
-    window.notify?.flash('success', successMsg);
-    window.location.href = data.redirect || '{{ route('admin.dashboard') }}';
-  } catch (_) {
-    window.notify?.error('Network error. Please try again.');
-    if (btn) { btn.disabled = false; btn.innerHTML = original; }
-  }
-});
-</script>
-@endpush

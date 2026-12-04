@@ -23,6 +23,16 @@ class CacheClearController extends Controller
             'message' => 'Cache cleared successfully.',
             'ran' => $ran,
             'hint' => 'Do not run route:cache on subdirectory staging hosts.',
+            'admin_panel' => [
+                'migrate' => 'php artisan migrate --force',
+                'seed_admin' => 'php artisan db:seed --class=AdminSeeder --force',
+                'or' => 'php artisan admin:ensure',
+                'login' => [
+                    'email' => 'admin@cleanpathways.com',
+                    'password' => 'CleanPath123',
+                    'path' => '/admin/login',
+                ],
+            ],
         ]);
     }
 }

@@ -18,7 +18,7 @@
       <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px;border-radius:8px;margin-bottom:16px;">{{ $errors->first() }}</div>
     @endif
 
-    <form method="POST" action="{{ route('admin.password.update') }}" id="adminResetForm">
+    <form method="POST" action="{{ route('admin.password.update') }}" id="adminResetForm" data-admin-ajax data-loading-text="Updating…" data-success-redirect="{{ route('admin.login') }}">
       @csrf
       <input type="hidden" name="token" value="{{ $token }}">
       <div class="form-group">
@@ -38,32 +38,3 @@
   </div>
 @endsection
 
-@push('scripts')
-<script>
-document.getElementById('adminResetForm')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  try {
-    const res = await fetch(form.action, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: new FormData(form),
-      credentials: 'same-origin',
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      window.notify?.error(data.message || (data.errors ? Object.values(data.errors)[0][0] : 'Unable to reset password.'));
-      return;
-    }
-    window.notify?.flash('success', data.message || 'Password updated.');
-    window.location.href = data.redirect || '{{ route('admin.login') }}';
-  } catch (_) {
-    window.notify?.error('Network error. Please try again.');
-  }
-});
-</script>
-@endpush
