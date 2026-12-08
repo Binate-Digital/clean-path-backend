@@ -24,6 +24,59 @@ class PortalAuthController extends Controller
         return view('pages.login');
     }
 
+    public function showRegister(Request $request)
+    {
+        if ($request->user()) {
+            return redirect()->route('portal');
+        }
+
+        return view('pages.register');
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:160|unique:users,email',
+            'username' => 'required|string|max:60|alpha_dash|unique:users,username',
+            'password' => ['required', 'confirmed', PasswordRule::defaults()],
+        ]);
+
+        $user = User::query()->create([
+            'name' => $validated['name'],
+            'full_name' => $validated['name'],
+            'email' => $validated['email'],
+            'username' => $validated['username'],
+            'password' => $validated['password'],
+            'role' => User::ROLE_STUDENT,
+            'access_scope_label' => 'Own records & coursework',
+            'is_active' => true,
+            'enrollment_status' => 'active',
+            'safety_phase' => 1,
+            'curfew_time' => User::curfewForPhase(1),
+            'token_version' => 1,
+        ]);
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        $request->session()->put('auth_token_version', (int) $user->token_version);
+
+        AuditLog::record('Auth', 'Portal self-registration', $request, $user, 'register', 'Success');
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Account created successfully.',
+                'data' => $user->toPortalArray(),
+                'redirect' => route('portal'),
+            ]);
+        }
+
+        return redirect()->route('portal');
+    }
+
     public function login(Request $request)
     {
         $credentials = $request->validate([

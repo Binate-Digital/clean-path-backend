@@ -27,11 +27,7 @@ class CacheClearController extends Controller
                 'migrate' => 'php artisan migrate --force',
                 'seed_admin' => 'php artisan db:seed --class=AdminSeeder --force',
                 'or' => 'php artisan admin:ensure',
-                'login' => [
-                    'email' => 'admin@cleanpathways.com',
-                    'password' => 'CleanPath123',
-                    'path' => '/admin/login',
-                ],
+                'path' => '/admin/login',
             ],
         ]);
     }

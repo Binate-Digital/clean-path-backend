@@ -5,6 +5,51 @@
 @section('heading', 'Portal Users')
 
 @section('content')
+  <div class="admin-panel-card" style="margin-bottom:16px;">
+    <h2>Create portal user</h2>
+    <p style="color:var(--text-muted);margin:0 0 14px;font-size:0.875rem;">
+      Public signup creates students only. Create staff, director, board, mentor, partner, or probation accounts here.
+    </p>
+    <form method="POST" action="{{ route('admin.users.store') }}" class="admin-form-grid" data-admin-ajax data-loading-text="Creating…">
+      @csrf
+      <div class="form-group">
+        <label class="form-label">Full name</label>
+        <input name="name" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input name="username" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select name="role" class="form-control" required>
+          @foreach ($roles as $role)
+            <option value="{{ $role }}" @selected($role === 'staff')>{{ ucfirst($role) }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone (optional)</label>
+        <input name="phone" class="form-control">
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label">Access scope label (optional)</label>
+        <input name="access_scope_label" class="form-control" placeholder="Auto-filled by role if left blank">
+      </div>
+      <div>
+        <button type="submit" class="btn btn-accent">Create user</button>
+      </div>
+    </form>
+  </div>
+
   <div class="admin-panel-card admin-dt">
     @include('admin.partials.datatable-toolbar', [
       'action' => route('admin.users.index'),

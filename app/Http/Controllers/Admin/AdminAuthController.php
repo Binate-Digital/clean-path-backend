@@ -63,49 +63,16 @@ class AdminAuthController extends Controller
 
     public function showRegister()
     {
-        if (! $this->signupEnabled()) {
-            return redirect()
-                ->route('admin.login')
-                ->withErrors(['email' => 'Admin signup is currently disabled.']);
-        }
-
-        return view('admin.auth.register');
+        return redirect()
+            ->route('admin.login')
+            ->withErrors(['email' => 'Admin registration is disabled. Only one admin account is allowed.']);
     }
 
     public function register(Request $request)
     {
-        if (! $this->signupEnabled()) {
-            throw ValidationException::withMessages([
-                'email' => 'Admin signup is currently disabled.',
-            ]);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:120',
-            'email' => 'required|email|max:160|unique:admins,email',
-            'password' => ['required', 'confirmed', PasswordRule::defaults()],
+        throw ValidationException::withMessages([
+            'email' => 'Admin registration is disabled. Only one admin account is allowed.',
         ]);
-
-        $admin = Admin::query()->create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-
-        Auth::guard('admin')->login($admin);
-        $request->session()->regenerate();
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Admin account created.',
-                'redirect' => route('admin.dashboard'),
-            ]);
-        }
-
-        return redirect()->route('admin.dashboard');
     }
 
     public function logout(Request $request)
@@ -195,15 +162,5 @@ class AdminAuthController extends Controller
         }
 
         return redirect()->route('admin.login')->with('status', __($status));
-    }
-
-    private function signupEnabled(): bool
-    {
-        if (filter_var(env('ADMIN_SIGNUP_ENABLED', true), FILTER_VALIDATE_BOOLEAN)) {
-            return true;
-        }
-
-        // Always allow first admin bootstrap when table is empty.
-        return Admin::query()->count() === 0;
     }
 }

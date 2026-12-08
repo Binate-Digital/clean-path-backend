@@ -15,7 +15,7 @@
     <span class="section-badge">Restricted Access</span>
     <h1 style="font-size:1.75rem;margin:10px 0 8px;color:var(--color-primary);">Admin sign in</h1>
     <p style="color:var(--text-muted);margin-bottom:24px;">
-      Use your admin account credentials.
+      Sign in with your admin account.
     </p>
 
     @if (session('status'))
@@ -33,7 +33,7 @@
       @csrf
       <div class="form-group">
         <label class="form-label" for="email">Admin email</label>
-        <input id="email" type="email" name="email" class="form-control" value="{{ old('email') }}" required autofocus placeholder="admin@cleanpathways.com">
+        <input id="email" type="email" name="email" class="form-control" value="{{ old('email') }}" required autofocus placeholder="Email">
       </div>
 
       <div class="form-group">
@@ -50,14 +50,5 @@
 
       <button type="submit" class="btn btn-accent" style="width:100%;">Sign in to Admin</button>
     </form>
-
-    <p style="margin-top:18px;font-size:0.875rem;color:var(--text-muted);">
-      Need an account?
-      <a href="{{ route('admin.register') }}" style="color:var(--color-primary);font-weight:600;">Create admin</a>
-    </p>
-
-    <div style="margin-top:16px;font-size:0.8125rem;color:var(--text-muted);line-height:1.55;">
-      <strong>Demo admin</strong>: <code>admin@cleanpathways.com</code> / <code>CleanPath123</code>
-    </div>
   </div>
 @endsection

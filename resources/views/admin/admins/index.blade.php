@@ -5,16 +5,6 @@
 @section('heading', 'Admin Accounts')
 
 @section('content')
-  <div class="admin-panel-card" style="margin-bottom:16px;">
-    <h2>Create admin</h2>
-    <form method="POST" action="{{ route('admin.admins.store') }}" class="admin-form-grid" data-admin-ajax data-loading-text="Saving…">
-      @csrf
-      <div class="form-group"><label class="form-label">Name</label><input name="name" class="form-control" required></div>
-      <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
-      <div class="form-group"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
-      <div class="form-group" style="display:flex;align-items:end;"><button class="btn btn-accent" type="submit">Create</button></div>
-    </form>
-  </div>
   <div class="admin-panel-card admin-dt">
     @include('admin.partials.datatable-toolbar', [
       'action' => route('admin.admins.index'),

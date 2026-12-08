@@ -31,7 +31,7 @@
           @csrf
           <div class="form-group">
             <label class="form-label" for="loginEmail">Email or username</label>
-            <input id="loginEmail" type="text" name="email" class="form-control" value="{{ old('email') }}" required autofocus placeholder="director@cleanpathways.com">
+            <input id="loginEmail" type="text" name="email" class="form-control" value="{{ old('email') }}" required autofocus placeholder="Email or username">
           </div>
 
           <div class="form-group">
@@ -49,17 +49,10 @@
           <button type="submit" class="btn btn-accent" style="width: 100%;">Sign in to Portal</button>
         </form>
 
-        <div style="margin-top: 20px; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.55;">
-          <strong>Demo logins</strong> (password for all: <code>CleanPath123</code>)
-          <ul style="margin: 8px 0 0; padding-left: 18px;">
-            <li>director@cleanpathways.com</li>
-            <li>staff@cleanpathways.com</li>
-            <li>board@cleanpathways.com</li>
-            <li>mentor@cleanpathways.com</li>
-            <li>student@cleanpathways.com</li>
-          </ul>
-          <p style="margin: 8px 0 0;">Public self-signup is not enabled — accounts are seeded/admin-created only.</p>
-        </div>
+        <p style="margin-top: 18px; font-size: 0.875rem; color: var(--text-muted);">
+          Don't have an account?
+          <a href="{{ route('register') }}" style="color: var(--color-primary); font-weight: 600;">Sign up</a>
+        </p>
       </div>
     </div>
   </section>

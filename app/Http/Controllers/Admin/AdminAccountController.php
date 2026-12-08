@@ -34,22 +34,7 @@ class AdminAccountController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:120',
-            'email' => 'required|email|max:160|unique:admins,email',
-            'password' => ['required', Password::defaults()],
-            'is_active' => 'nullable|boolean',
-        ]);
-
-        Admin::query()->create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'is_active' => $validated['is_active'] ?? true,
-            'email_verified_at' => now(),
-        ]);
-
-        return $this->adminSuccess($request, 'Admin account created.', route('admin.admins.index'));
+        abort(403, 'Creating additional admin accounts is disabled.');
     }
 
     public function update(Request $request, Admin $admin)

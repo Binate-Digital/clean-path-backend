@@ -47,11 +47,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->middleware('throttle:10,1')
             ->name('login.store');
 
-        Route::get('/register', [AdminAuthController::class, 'showRegister'])->name('register');
-        Route::post('/register', [AdminAuthController::class, 'register'])
-            ->middleware('throttle:5,1')
-            ->name('register.store');
-
         Route::get('/forgot-password', [AdminAuthController::class, 'showForgotPassword'])->name('password.request');
         Route::post('/forgot-password', [AdminAuthController::class, 'sendResetLink'])
             ->middleware('throttle:5,1')
@@ -74,11 +69,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/ops', [AdminOpsController::class, 'index'])->name('ops.index');
 
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
         Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
 
         Route::get('/admins', [AdminAccountController::class, 'index'])->name('admins.index');
-        Route::post('/admins', [AdminAccountController::class, 'store'])->name('admins.store');
         Route::get('/admins/{admin}', [AdminAccountController::class, 'show'])->name('admins.show');
         Route::put('/admins/{admin}', [AdminAccountController::class, 'update'])->name('admins.update');
 

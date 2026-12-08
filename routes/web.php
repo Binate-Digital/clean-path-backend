@@ -39,6 +39,11 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:10,1')
         ->name('login.store');
 
+    Route::get('/register', [PortalAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [PortalAuthController::class, 'register'])
+        ->middleware('throttle:5,1')
+        ->name('register.store');
+
     Route::get('/forgot-password', [PortalAuthController::class, 'showForgotPassword'])->name('password.request');
     Route::post('/forgot-password', [PortalAuthController::class, 'sendResetLink'])
         ->middleware('throttle:5,1')
