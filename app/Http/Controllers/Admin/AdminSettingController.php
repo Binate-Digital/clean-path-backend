@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Concerns\AdminResponds;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AdminSettingController extends Controller
 {
@@ -46,6 +47,9 @@ class AdminSettingController extends Controller
             'estYear' => (int) $validated['est_year'],
             'supportHours' => $validated['support_hours'],
         ]);
+
+        Cache::forget('public.stats');
+        Cache::forget('public.site_status');
 
         return $this->adminSuccess($request, 'Site settings saved.');
     }

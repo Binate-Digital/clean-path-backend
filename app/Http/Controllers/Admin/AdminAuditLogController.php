@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Concerns\AppliesListFilters;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AdminAuditLogController extends Controller
 {
@@ -26,8 +27,29 @@ class AdminAuditLogController extends Controller
             $query->whereDate('timestamp_utc', '<=', $to);
         }
 
-        $logs = $query->paginate($this->perPage($request))->withQueryString();
-        $categories = AuditLog::query()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+        $logs = $query
+            ->select([
+                'id',
+                'timestamp_utc',
+                'actor_name',
+                'actor_role',
+                'category',
+                'action_performed',
+                'target_resource',
+                'client_ip',
+                'status',
+            ])
+            ->paginate($this->perPage($request))
+            ->withQueryString();
+
+        $categories = Cache::remember('admin.audit_log.categories', 300, function () {
+            return AuditLog::query()
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->distinct()
+                ->orderBy('category')
+                ->pluck('category');
+        });
 
         return view('admin.audit-logs.index', compact('logs', 'categories'));
     }

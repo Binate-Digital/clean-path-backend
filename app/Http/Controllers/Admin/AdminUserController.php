@@ -26,7 +26,19 @@ class AdminUserController extends Controller
         $this->applyExactFilter($query, $request, 'safety_phase');
         $this->applySort($query, $request, ['id', 'full_name', 'email', 'role', 'last_login_at', 'created_at'], 'id');
 
-        $users = $query->paginate($this->perPage($request))->withQueryString();
+        $users = $query
+            ->select([
+                'id',
+                'name',
+                'full_name',
+                'email',
+                'role',
+                'is_active',
+                'safety_phase',
+                'last_login_at',
+            ])
+            ->paginate($this->perPage($request))
+            ->withQueryString();
 
         return view('admin.users.index', [
             'users' => $users,

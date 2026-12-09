@@ -4,10 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class EventItem extends Model
 {
     protected $table = 'events';
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget('public.events.upcoming'));
+        static::deleted(fn () => Cache::forget('public.events.upcoming'));
+    }
 
     protected $fillable = [
         'title',

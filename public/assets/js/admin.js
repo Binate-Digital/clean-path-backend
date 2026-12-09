@@ -202,11 +202,61 @@
     });
   }
 
+  function initAdminSidebar() {
+    const toggle = document.getElementById('adminMenuToggle');
+    const sidebar = document.getElementById('adminSidebar');
+    const backdrop = document.getElementById('adminSidebarBackdrop');
+    if (!toggle || !sidebar) return;
+
+    const mq = window.matchMedia('(max-width: 1100px)');
+
+    function setOpen(open) {
+      sidebar.classList.toggle('is-open', open);
+      backdrop?.classList.toggle('is-open', open);
+      if (backdrop) backdrop.hidden = !open;
+      document.body.classList.toggle('admin-nav-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      toggle.querySelector('span') && (toggle.querySelector('span').textContent = open ? '✕' : '☰');
+    }
+
+    function close() {
+      setOpen(false);
+    }
+
+    toggle.addEventListener('click', () => {
+      if (!mq.matches) return;
+      setOpen(!sidebar.classList.contains('is-open'));
+    });
+
+    backdrop?.addEventListener('click', close);
+
+    sidebar.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (mq.matches) close();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebar.classList.contains('is-open')) close();
+    });
+
+    const onMqChange = () => {
+      if (!mq.matches) close();
+    };
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onMqChange);
+    } else if (typeof mq.addListener === 'function') {
+      mq.addListener(onMqChange);
+    }
+  }
+
   function boot() {
     installNotify();
     playFlashedToast();
     showServerToasts();
     bindAjaxForms();
+    initAdminSidebar();
   }
 
   if (document.readyState === 'loading') {

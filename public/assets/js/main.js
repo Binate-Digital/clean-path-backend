@@ -38,6 +38,15 @@ function initMobileNav() {
       if (!navMenu.contains(e.target) && !toggleBtn.contains(e.target) && navMenu.classList.contains('active')) {
         navMenu.classList.remove('active');
         toggleBtn.innerHTML = '☰';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+        navMenu.classList.remove('active');
+        toggleBtn.innerHTML = '☰';
+        toggleBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }

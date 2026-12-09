@@ -2,7 +2,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <img src="{{ asset('assets/images/CP_logo.png') }}" alt="Clean Pathways">
+          <img src="{{ asset('assets/images/CP_logo.png') }}" alt="Clean Pathways" width="140" height="42" loading="lazy" decoding="async">
           <p>
             Clean Pathways is a registered 501(c)(3) non-profit Christian discipleship and residential recovery home in Kaysville, Utah. Providing hope, dignity, and real-world freedom from life-controlling issues.
           </p>

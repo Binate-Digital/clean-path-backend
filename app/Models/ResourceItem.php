@@ -3,10 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class ResourceItem extends Model
 {
     protected $table = 'resources';
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget('public.resources.active'));
+        static::deleted(fn () => Cache::forget('public.resources.active'));
+    }
 
     protected $fillable = [
         'name',

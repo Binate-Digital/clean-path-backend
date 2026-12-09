@@ -7,8 +7,11 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"></noscript>
   <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/pages.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/vendor/toastr.min.css') }}">
   @stack('styles')
@@ -20,9 +23,10 @@
   @endphp
 
   <div class="admin-shell">
-    <aside class="admin-sidebar">
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" hidden></div>
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
       <a href="{{ route('admin.dashboard') }}" class="admin-sidebar-brand">
-        <img src="{{ asset('assets/images/CP_logo.png') }}" alt="Clean Pathways" onerror="this.style.display='none'">
+        <img src="{{ asset('assets/images/CP_logo.png') }}" alt="Clean Pathways" width="42" height="42" decoding="async" onerror="this.style.display='none'">
         <span>
           Clean Pathways
           <small>Admin Panel</small>
@@ -34,7 +38,12 @@
 
     <div class="admin-main">
       <header class="admin-topbar">
-        <h1>@yield('heading', 'Dashboard')</h1>
+        <div class="admin-topbar-left">
+          <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <h1>@yield('heading', 'Dashboard')</h1>
+        </div>
         <div class="admin-topbar-user">
           <div class="admin-topbar-user-info">
             <strong>{{ $adminUser?->name }}</strong>

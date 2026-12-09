@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class ChurchFeedSource extends Model
 {
@@ -12,6 +13,12 @@ class ChurchFeedSource extends Model
     public $incrementing = false;
 
     protected $keyType = 'string';
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget('public.church_feeds'));
+        static::deleted(fn () => Cache::forget('public.church_feeds'));
+    }
 
     protected $fillable = [
         'slug',

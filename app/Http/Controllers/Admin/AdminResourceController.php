@@ -22,7 +22,12 @@ class AdminResourceController extends Controller
         $this->applySort($query, $request, ['id', 'name', 'sort_order', 'created_at'], 'sort_order', 'asc');
 
         $resources = $query->paginate($this->perPage($request))->withQueryString();
-        $categories = ResourceItem::query()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+        $categories = ResourceItem::query()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
 
         return view('admin.resources.index', compact('resources', 'categories'));
     }

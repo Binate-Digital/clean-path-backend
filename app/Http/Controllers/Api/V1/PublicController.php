@@ -5,36 +5,43 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 
 class PublicController extends Controller
 {
     public function stats(): JsonResponse
     {
-        $stats = SiteSetting::getValue('public_stats', [
-            'legacyStudents' => 71,
-            'drugFreePct' => 100,
-            'estYear' => 2019,
-            'supportHours' => '24/7',
-        ]);
+        $stats = Cache::remember('public.stats', 120, function () {
+            return SiteSetting::getValue('public_stats', [
+                'legacyStudents' => 71,
+                'drugFreePct' => 100,
+                'estYear' => 2019,
+                'supportHours' => '24/7',
+            ]);
+        });
 
         return response()->json([
             'success' => true,
             'data' => $stats,
-        ]);
+        ])->header('Cache-Control', 'public, max-age=60');
     }
 
     public function siteStatus(): JsonResponse
     {
-        $board = SiteSetting::getValue('board_recruiting', ['status' => 'open']);
-        $hiring = SiteSetting::getValue('hiring_status', ['status' => 'not_hiring']);
+        $data = Cache::remember('public.site_status', 120, function () {
+            $board = SiteSetting::getValue('board_recruiting', ['status' => 'open']);
+            $hiring = SiteSetting::getValue('hiring_status', ['status' => 'not_hiring']);
+
+            return [
+                'boardRecruiting' => $board['status'] ?? 'open',
+                'hiringStatus' => $hiring['status'] ?? 'not_hiring',
+            ];
+        });
 
         return response()->json([
             'success' => true,
-            'data' => [
-                'boardRecruiting' => $board['status'] ?? 'open',
-                'hiringStatus' => $hiring['status'] ?? 'not_hiring',
-            ],
-        ]);
+            'data' => $data,
+        ])->header('Cache-Control', 'public, max-age=60');
     }
 
     public function scripture(): JsonResponse

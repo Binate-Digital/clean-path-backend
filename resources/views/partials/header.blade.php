@@ -20,7 +20,7 @@
   <header class="site-header">
     <div class="container navbar">
       <a href="{{ route('home') }}" class="brand-logo" title="Clean Pathways">
-        <img src="{{ asset('assets/images/CP_logo.png') }}" alt="Clean Pathways Logo">
+        <img src="{{ asset('assets/images/CP_logo.png') }}" alt="Clean Pathways Logo" width="160" height="48" decoding="async" fetchpriority="high">
       </a>
 
       <!-- Desktop & Mobile Menu -->

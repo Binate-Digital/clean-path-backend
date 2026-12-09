@@ -22,7 +22,10 @@ class AdminAccountController extends Controller
         $this->applyBoolFilter($query, $request, 'is_active');
         $this->applySort($query, $request, ['id', 'name', 'email', 'last_login_at', 'created_at'], 'id');
 
-        $admins = $query->paginate($this->perPage($request))->withQueryString();
+        $admins = $query
+            ->select(['id', 'name', 'email', 'is_active', 'last_login_at', 'created_at'])
+            ->paginate($this->perPage($request))
+            ->withQueryString();
 
         return view('admin.admins.index', compact('admins'));
     }

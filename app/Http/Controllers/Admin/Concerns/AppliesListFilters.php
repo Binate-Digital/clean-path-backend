@@ -22,9 +22,13 @@ trait AppliesListFilters
             return;
         }
 
-        $query->where(function (Builder $inner) use ($q, $columns) {
+        // Escape LIKE wildcards so user input cannot broaden the match unexpectedly.
+        $like = '%'.addcslashes($q, '%_\\').'%';
+
+        $query->where(function (Builder $inner) use ($like, $columns) {
             foreach ($columns as $column) {
-                $inner->orWhere($column, 'like', '%'.$q.'%');
+                // Column names come only from hard-coded controller allow-lists (never request input).
+                $inner->orWhere($column, 'like', $like);
             }
         });
     }
@@ -69,6 +73,7 @@ trait AppliesListFilters
         }
 
         $dir = strtolower((string) $request->input('direction', $defaultDir)) === 'asc' ? 'asc' : 'desc';
+        // $sort is restricted to the hard-coded $allowed list above (SQL injection safe).
         $query->orderBy($sort, $dir);
     }
 

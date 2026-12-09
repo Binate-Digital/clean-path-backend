@@ -6,7 +6,7 @@
    - White: #FFFFFF
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+/* Fonts loaded via <link rel="preconnect"> + stylesheet in layouts (non-blocking). */
 
 :root {
   /* Brand Colors */
@@ -68,6 +68,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -1331,5 +1333,44 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 700px) and (orientation: landscape) {
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Large / LED / ultra-wide monitors — keep content readable */
+@media (min-width: 1600px) {
+  :root {
+    --max-width: 1320px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .nav-actions .btn-accent {
+    padding: 6px 8px;
+    font-size: 0.7rem;
+  }
+
+  .brand-logo img {
+    height: 36px;
+  }
+
+  .section {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+
+  .btn-lg {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Mobile nav drawer scroll + safe area */
+@media (max-width: 1140px) {
+  .nav-menu.active {
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 }
