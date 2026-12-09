@@ -476,7 +476,60 @@
 .admin-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
+  gap: 16px;
+  align-items: end;
+}
+
+/* Form controls live in pages.css on the public site; keep admin self-contained. */
+.admin-body .form-group {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.admin-body .form-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+
+.admin-body .form-control,
+.admin-body .form-select,
+.admin-body select.form-control,
+.admin-body textarea.form-control {
+  width: 100%;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--text-dark);
+  background-color: var(--color-white);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  appearance: auto;
+}
+
+.admin-body .form-control:focus,
+.admin-body .form-select:focus,
+.admin-body select.form-control:focus,
+.admin-body textarea.form-control:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(20, 30, 130, 0.12);
+}
+
+.admin-body textarea.form-control {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.admin-body .admin-form-grid > .form-actions {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 2px;
 }
 
 .admin-quick-links {

@@ -46,7 +46,9 @@
         <input type="text" name="support_hours" class="form-control" value="{{ old('support_hours', $stats['supportHours'] ?? '24/7') }}" required>
       </div>
 
-      <div><button class="btn btn-accent" type="submit">Save settings</button></div>
+      <div class="form-actions">
+        <button class="btn btn-accent" type="submit">Save settings</button>
+      </div>
     </form>
   </div>
 
