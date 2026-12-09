@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Updating — please wait — Clean Pathways</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <style>
+    :root {
+      --color-primary: #141E82;
+      --color-primary-dark: #0a0f47;
+      --color-accent: #82D200;
+      --color-accent-subtle: #f2fbdc;
+      --color-bg-page: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-muted: #64748b;
+      --font-heading: Outfit, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      color: #334155;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at top right, rgba(130, 210, 0, 0.12), transparent 42%),
+        radial-gradient(ellipse at bottom left, rgba(20, 30, 130, 0.1), transparent 50%),
+        var(--color-bg-page);
+      display: flex;
+      flex-direction: column;
+    }
+    .top {
+      background: var(--color-primary-dark);
+      color: #fff;
+      font-size: 0.8125rem;
+      padding: 10px 16px;
+      text-align: center;
+    }
+    .top strong { color: #82D200; }
+    .wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(10, 15, 71, 0.12);
+      padding: 32px 28px;
+      text-align: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand img {
+      width: 44px; height: 44px; object-fit: contain;
+      border-radius: 10px; background: #fff; border: 1px solid var(--border-color); padding: 4px;
+    }
+    .brand span {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      color: var(--color-primary);
+      text-align: left;
+      line-height: 1.2;
+    }
+    .brand small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--font-heading);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      background: var(--color-accent-subtle);
+      padding: 4px 14px;
+      border-radius: 9999px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid rgba(130, 210, 0, 0.3);
+    }
+    .code {
+      display: inline-flex;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: var(--color-accent-subtle);
+      color: #3f6b00;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .spinner {
+      width: 42px; height: 42px; margin: 8px auto 16px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--color-accent);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 {
+      font-family: var(--font-heading);
+      color: var(--color-primary);
+      font-size: clamp(1.5rem, 3vw, 1.9rem);
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+    p { color: var(--text-muted); line-height: 1.65; margin-bottom: 10px; }
+    .hint { font-size: 0.875rem; color: #94a3b8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 148px; padding: 10px 20px;
+      font-family: var(--font-heading); font-weight: 700; font-size: 0.9375rem;
+      border-radius: 10px; border: 2px solid transparent; text-decoration: none; cursor: pointer;
+    }
+    .btn-accent { background: var(--color-accent); color: var(--color-primary-dark); }
+    .btn-outline { background: transparent; color: var(--color-primary); border-color: var(--color-primary); }
+    .crisis {
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);
+      font-size: 0.8125rem; color: var(--text-muted);
+    }
+    @media (max-width: 480px) {
+      .actions { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top">Maintenance activity · Please wait while we update · Crisis: <strong>988</strong></div>
+  <div class="wrap">
+    <div class="card" role="alert">
+      <a class="brand" href="/">
+        <img src="/assets/images/CP_logo.png" alt="Clean Pathways" width="44" height="44" onerror="this.style.display='none'">
+        <span>Clean Pathways<small>Faith-centered recovery</small></span>
+      </a>
+      <div class="badge">Maintenance activity</div>
+      <div class="code">502</div>
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>Please wait while we update</h1>
+      <p>Clean Pathways is briefly unavailable while we deploy an update or restart services. This usually lasts only a minute or two.</p>
+      <p class="hint">Refresh this page shortly — you do not need to clear your cache.</p>
+      <div class="actions">
+        <button class="btn btn-accent" type="button" onclick="location.reload()">Refresh now</button>
+        <a class="btn btn-outline" href="/">Try homepage</a>
+      </div>
+      <div class="crisis">Need help? <a href="mailto:admin@cleanpathways.com" style="color:#141E82;font-weight:600;">admin@cleanpathways.com</a> · Call or text <strong>988</strong></div>
+    </div>
+  </div>
+  <script>setTimeout(function () { location.reload(); }, 15000);</script>
+</body>
+</html>
